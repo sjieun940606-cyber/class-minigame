@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>미니게임 결과 관리</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#f3ead9;--paper:#fffaf0;--ink:#3b3228;--dim:#6f6356;--line:#dccdb4;--btn:#c9783f;--btn2:#9c5a2b;--A:#c9714f;--B:#55809f;--ok:#3f8f6e;
+  --disp:"Jua","Noto Sans KR","Malgun Gothic",sans-serif;--body:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:500;word-break:keep-all;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 60px}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(28px,4vw,40px)}
+.sub{color:var(--dim);margin-top:2px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:18px}
+.conn{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto;gap:10px;align-items:end}
+label{font-weight:700;font-size:14px;color:var(--dim);display:block}
+input,select{display:block;width:100%;margin-top:4px;padding:9px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+.btn{border:0;cursor:pointer;border-radius:12px;padding:10px 16px;font-weight:900;background:var(--btn);color:#fff;white-space:nowrap}
+.btn:hover{background:var(--btn2)}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--btn2);border:2px solid var(--btn)}
+.msg{margin-top:10px;font-weight:700}.msg.bad{color:#b3261e}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-family:var(--disp);font-weight:400;font-size:38px;line-height:1.1}
+.kpi span{color:var(--dim);font-size:14px;font-weight:700}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.chk{display:flex;gap:6px;align-items:center;font-weight:700;color:var(--dim);font-size:14px;white-space:nowrap}
+.chk input{width:auto;margin:0}
+h2{font-family:var(--disp);font-weight:400;font-size:24px}
+.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.tbl th{text-align:left;color:var(--dim);font-size:13px;font-weight:700;border-bottom:2px solid var(--line);padding:6px 8px;white-space:nowrap}
+.tbl td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+.tbl tr.row{cursor:pointer}.tbl tr.row:hover td{background:#fbf3e3}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;background:#efe2c6;border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
+.tag.p{background:#e2ecf5;color:#3d5f80}
+.det td{background:#fffdf8;padding:14px 12px 18px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+.sc{margin-bottom:10px}.sc .t{font-weight:900;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.2fr) 34px minmax(0,1fr);gap:6px;align-items:center;font-size:13px}
+.bar .l{color:var(--A);text-align:right;font-weight:700}.bar .r{color:var(--B);font-weight:700}
+.bar u{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eee6d6}.bar s{display:block;height:100%}
+.bar b{text-align:center}
+.fb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fb span{background:#fff;border:2px solid var(--line);border-radius:12px;padding:2px 10px;font-size:14px}
+.rk{font-size:14px;margin-top:4px;white-space:pre-line}
+.empty{color:var(--dim);padding:24px 0;text-align:center}
+.scroll{overflow-x:auto}
+.demo{background:#fff4d6;border:2px dashed #d9b45a;border-radius:12px;padding:8px 12px;margin-top:14px;font-weight:700;font-size:14px}
+@media (max-width:860px){.conn,.filters{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid{grid-template-columns:minmax(0,1fr)}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📊 미니게임 결과 관리</h1>
+  <p class="sub">강사들이 진행한 수업 결과가 구글 시트에 모이고, 이 화면에서 학교·콘텐츠별로 모아 봅니다.</p>
+
+  <form class="card conn" id="conn">
+    <div><label for="url">결과 시트 주소 (Apps Script 웹 앱)</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+    <div><label for="key">관리자 키</label><input id="key" type="password" autocomplete="off"></div>
+    <button class="btn" type="submit">불러오기</button>
+    <button class="btn ghost" type="button" id="demoBtn">예시 데이터로 보기</button>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+
+  <div id="view" hidden>
+    <div id="demoNote" class="demo" hidden>지금 보이는 것은 화면 연습용 예시 데이터예요. 실제 결과는 위에 시트 주소와 관리자 키를 넣고 불러오세요.</div>
+    <div class="kpis">
+      <div class="kpi"><b id="k1">0</b><span>진행한 수업</span></div>
+      <div class="kpi"><b id="k2">0</b><span>참여한 학생 (누적)</span></div>
+      <div class="kpi"><b id="k3">–</b><span>평균 만족도</span></div>
+      <div class="kpi"><b id="k4">0</b><span>학교·기관</span></div>
+    </div>
+    <div class="card filters">
+      <div><label for="fOrg">학교·기관</label><select id="fOrg"></select></div>
+      <div><label for="fPack">콘텐츠</label><select id="fPack"></select></div>
+      <div><label for="fFrom">시작일</label><input id="fFrom" type="date"></div>
+      <div><label for="fTo">종료일</label><input id="fTo" type="date"></div>
+      <label class="chk"><input type="checkbox" id="fReal" checked> 연습 판 숨기기</label>
+    </div>
+    <div class="card">
+      <h2>학교·기관별</h2>
+      <div class="scroll"><table class="tbl" id="byOrg"></table></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>수업별 결과 <small style="font-size:15px;color:var(--dim)">줄을 누르면 자세히</small></h2><button class="btn ghost" id="csv" type="button">CSV 내려받기</button></div>
+      <div class="scroll"><table class="tbl" id="list"></table></div>
+    </div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let ROWS=[];
+$('#url').value=LS.get('mga_url')||(window.MG_CONFIG&&MG_CONFIG.sheetUrl)||'';
+$('#key').value=LS.get('mga_key');
+const msg=(t,bad)=>{$('#msg').textContent=t;$('#msg').className='msg'+(bad?' bad':'')};
+
+$('#conn').onsubmit=async e=>{e.preventDefault();const url=$('#url').value.trim(),key=$('#key').value.trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)){msg('시트 주소는 https://script.google.com/macros/s/…/exec 모양이어야 해요.',1);return}
+  msg('불러오는 중…');
+  try{const r=await fetch(url+'?key='+encodeURIComponent(key));const d=await r.json();
+    if(!d.ok){msg(d.error||'불러오지 못했어요.',1);return}
+    LS.set('mga_url',url);LS.set('mga_key',key);show(d.rows,false);msg('수업 '+d.rows.length+'건을 불러왔어요.')}
+  catch(err){msg('연결하지 못했어요. 주소와 웹 앱 배포 설정(액세스: 모든 사용자)을 확인해 주세요.',1)}};
+$('#demoBtn').onclick=()=>{show(demoRows(),true);msg('')};
+
+function show(rows,demo){ROWS=rows.map(norm);$('#view').hidden=false;$('#demoNote').hidden=!demo;
+  const opt=(el,vals,all)=>{el.innerHTML=`<option value="">${all}</option>`+[...new Set(vals)].filter(Boolean).sort().map(v=>`<option>${esc(v)}</option>`).join('')};
+  opt($('#fOrg'),ROWS.map(r=>r.org),'전체');opt($('#fPack'),ROWS.map(r=>r.pack),'전체');render()}
+function norm(r){let raw={};try{raw=JSON.parse(r['원자료']||'{}')}catch(e){}
+  return{when:String(r['수업 일시']||''),org:r['학교·기관']||'(미입력)',cls:r['학년·반']||'',who:r['강사']||'',pack:r['콘텐츠']||'',topic:r['주제']||'',n:+r['참여 인원']||0,bots:+r['연습 봇']||0,
+    sat:r['만족도 평균(%)']===''?null:+r['만족도 평균(%)'],satN:+r['만족도 응답']||0,und:r['서로 이해도(%)']===''?null:+r['서로 이해도(%)'],fbN:+r['소감 수']||0,
+    fb:String(r['소감']||'').split('\n').filter(Boolean),rank:String(r['순위 결과']||''),scenes:raw.scenes||[],id:r['기록 ID'],src:r}}
+['#fOrg','#fPack','#fFrom','#fTo','#fReal'].forEach(s=>$(s).addEventListener('change',render));
+function filtered(){const o=$('#fOrg').value,p=$('#fPack').value,f=$('#fFrom').value,t=$('#fTo').value,real=$('#fReal').checked;
+  return ROWS.filter(r=>(!o||r.org===o)&&(!p||r.pack===p)&&(!f||r.when.slice(0,10)>=f)&&(!t||r.when.slice(0,10)<=t)&&(!real||(r.n>=3&&r.bots===0))).sort((a,b)=>b.when.localeCompare(a.when))}
+const avgSat=rs=>{let s=0,n=0;rs.forEach(r=>{if(r.sat!=null&&r.satN){s+=r.sat*r.satN;n+=r.satN}});return n?Math.round(s/n):null};
+function render(){const rs=filtered();
+  $('#k1').textContent=rs.length;$('#k2').textContent=rs.reduce((a,r)=>a+r.n,0);const s=avgSat(rs);$('#k3').textContent=s==null?'–':s+'%';$('#k4').textContent=new Set(rs.map(r=>r.org)).size;
+  const g={};rs.forEach(r=>{(g[r.org]=g[r.org]||[]).push(r)});
+  $('#byOrg').innerHTML=rs.length?`<tr><th>학교·기관</th><th class="num">수업</th><th class="num">참여</th><th class="num">평균 만족도</th><th class="num hide-m">소감</th><th class="hide-m">쓴 콘텐츠</th></tr>`+Object.keys(g).sort((a,b)=>g[b].length-g[a].length).map(k=>{const x=g[k],sv=avgSat(x);
+    return `<tr><td>${esc(k)}</td><td class="num">${x.length}</td><td class="num">${x.reduce((a,r)=>a+r.n,0)}</td><td class="num">${sv==null?'–':sv+'%'}</td><td class="num hide-m">${x.reduce((a,r)=>a+r.fbN,0)}</td><td class="hide-m">${[...new Set(x.map(r=>r.pack))].map(p=>`<span class="tag">${esc(p)}</span>`).join(' ')}</td></tr>`}).join(''):`<tr><td class="empty">조건에 맞는 수업이 없어요.</td></tr>`;
+  $('#list').innerHTML=rs.length?`<tr><th>수업 일시</th><th>학교·기관</th><th>학년·반</th><th class="hide-m">강사</th><th class="hide-m">콘텐츠</th><th class="num">인원</th><th class="num">만족도</th><th class="num hide-m">이해도</th><th class="num">소감</th></tr>`+rs.map((r,i)=>`<tr class="row" data-i="${i}" tabindex="0"><td>${esc(r.when)}</td><td>${esc(r.org)}</td><td>${esc(r.cls)}</td><td class="hide-m">${esc(r.who)}</td><td class="hide-m"><span class="tag p">${esc(r.topic)}</span> ${esc(r.pack)}</td><td class="num">${r.n}</td><td class="num">${r.sat==null?'–':r.sat+'%'}</td><td class="num hide-m">${r.und==null?'–':r.und+'%'}</td><td class="num">${r.fbN}</td></tr>`).join(''):'';
+  $('#list').onclick=e=>{const tr=e.target.closest('tr.row');if(tr)toggle(tr,rs[+tr.dataset.i])};
+  $('#list').onkeydown=e=>{if(e.key==='Enter'){const tr=e.target.closest('tr.row');if(tr)toggle(tr,rs[+tr.dataset.i])}};
+  $('#csv').onclick=()=>csv(rs)}
+function toggle(tr,r){const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('det')){nx.remove();return}
+  const sc=r.scenes.filter(Boolean).map((x,i)=>{const t=(x.n[0]+x.n[1])||1;return `<div class="sc"><div class="t">${i+1}. ${esc(x.t)}</div><div class="bar"><span class="l">${esc(x.a)}</span><b style="color:var(--A)">${x.n[0]}</b><u><s style="width:${x.n[0]/t*100}%;background:var(--A)"></s><s style="width:${x.n[1]/t*100}%;background:var(--B)"></s></u><b style="color:var(--B)">${x.n[1]}</b><span class="r">${esc(x.b)}</span></div></div>`}).join('');
+  const d=document.createElement('tr');d.className='det';d.innerHTML=`<td colspan="9"><div class="dgrid"><div><h2 style="font-size:19px">장면별 선택</h2>${sc||'<p class="sub">기록 없음</p>'}</div><div><h2 style="font-size:19px">순위 찾기</h2><p class="rk">${esc(r.rank)||'–'}</p><h2 style="font-size:19px;margin-top:12px">소감 ${r.fb.length}개</h2><div class="fb">${r.fb.map(t=>`<span>${esc(t)}</span>`).join('')||'<span>–</span>'}</div></div></div></td>`;tr.after(d)}
+function csv(rs){if(!rs.length)return;const keys=Object.keys(rs[0].src).filter(k=>k!=='원자료'),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const t='﻿'+keys.map(q).join(',')+'\n'+rs.map(r=>keys.map(k=>q(r.src[k])).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='미니게임 결과.csv';a.click()}
+function demoRows(){const P=[['우리 반 진로 박람회 대작전','진로',['부스 주제','만들기 체험 부스','직업 토크 부스'],['초대 손님','새 직업을 만든 사람','20년 장인'],['내 역할','앞에서 안내하기','뒤에서 준비하기'],['포스터 제작','다 같이 한 장','나눠서 맡기'],['미래의 나','안정적인 일','좋아하는 일']],
+   ['우리 반 공부 축제 대작전','학습 습관',['공부 자리','조용한 내 방','친구랑 도서관'],['숙제 순서','쉬운 것부터','어려운 것부터'],['쉬는 방법','몸 움직이기','가만히 쉬기'],['외우는 법','여러 번 쓰기','소리 내어 말하기'],['모르는 문제','바로 물어보기','끝까지 혼자 풀기']]];
+  const C=[['가람중학교','1학년 2반','김강사',0,'2026-11-03 10:00',24],['가람중학교','1학년 4반','김강사',0,'2026-11-03 11:00',22],['나래초등학교','5학년 1반','이강사',1,'2026-11-10 09:40',26],['다솜중학교','3학년 1반','박강사',0,'2026-11-17 13:30',28],['나래초등학교','6학년 3반','이강사',1,'2026-11-24 10:40',25]];
+  const FB=['재밌었어요','친구들 생각이 달라서 신기했어요','예측 다 틀렸어요','다음에 또 해요','우리 반 취향 알게 됨','숫자 세기 어려웠어요'];
+  return C.map((c,k)=>{const p=P[c[3]],n=c[5],sc=p.slice(2).map((s,i)=>{const a=Math.round(n*(.3+((k*7+i*3)%5)/10));return{t:s[0],a:s[1],b:s[2],n:[a,n-a]}});
+    return{'수업 일시':c[4],'학교·기관':c[0],'학년·반':c[1],'강사':c[2],'콘텐츠':p[0],'주제':p[1],'참여 인원':n,'연습 봇':0,'만족도 평균(%)':72+(k*5)%20,'만족도 응답':n-2,'서로 이해도(%)':50+(k*9)%30,'소감 수':4,'소감':FB.slice(k%3,k%3+4).join('\n'),'순위 결과':'우리 반의 간식 순위: 치킨 9 · 피자 7 · 케이크 5 · 귤 3','기록 ID':'DEMO'+k,'원자료':JSON.stringify({scenes:sc})}})}
+</script>
+</body>
+</html>

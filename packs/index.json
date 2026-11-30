@@ -1,0 +1,5 @@
+[
+  { "id": "career-middle", "title": "우리 반 진로 박람회 대작전", "topic": "진로", "target": "중학생" },
+  { "id": "study-elem", "title": "우리 반 공부 축제 대작전", "topic": "학습 습관", "target": "초등 4~6학년" },
+  { "id": "personality-high", "title": "우리 반 수학여행 대작전", "topic": "성격", "target": "고등학생" }
+]

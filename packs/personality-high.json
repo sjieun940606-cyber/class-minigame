@@ -1,0 +1,69 @@
+{
+  "format": "classroom-minigame/1",
+  "id": "personality-high",
+  "title": "우리 반 수학여행 대작전",
+  "topic": "성격",
+  "target": "고등학생",
+  "event": "수학여행",
+  "group": "우리 반",
+  "guide": { "emoji": "🦊", "name": "여우 쌤" },
+  "intro": "큰일 났어요! 다음 주가 \"수학여행\"인데 계획표가 텅 비어 있대요. 오늘 안에 다 같이 준비도 100%를 채워야 해요!",
+  "scenes": [
+    {
+      "time": "D-7",
+      "title": "여행 계획",
+      "story": "여행 계획을 세워요. 나는 어느 쪽이 더 편한가요?",
+      "A": { "emoji": "🗺️", "label": "시간표까지 꼼꼼히", "detail": "계획대로 가야 마음 편해" },
+      "B": { "emoji": "🎒", "label": "큰 틀만 정하기", "detail": "가서 정하는 게 재미" }
+    },
+    {
+      "time": "D-5",
+      "title": "첫날 밤",
+      "story": "첫날 밤 자유 시간! 나는 어떻게 보내고 싶나요?",
+      "A": { "emoji": "🎉", "label": "다 같이 놀기", "detail": "시끌벅적 함께" },
+      "B": { "emoji": "🌙", "label": "몇 명이서 수다", "detail": "조용하고 오붓하게" }
+    },
+    {
+      "time": "D-3",
+      "title": "체험 코스",
+      "story": "둘째 날 코스를 하나 골라야 해요. 어디로 갈까요?",
+      "A": { "emoji": "🧗", "label": "처음 보는 체험", "detail": "해 본 적 없는 것" },
+      "B": { "emoji": "📸", "label": "유명한 명소", "detail": "검증된 인기 코스" }
+    },
+    {
+      "time": "D-1",
+      "title": "방 배정",
+      "story": "방 배정 때문에 친구 둘이 서운해해요. 나라면?",
+      "A": { "emoji": "🤝", "label": "내가 양보하기", "detail": "분위기가 먼저" },
+      "B": { "emoji": "⚖️", "label": "규칙대로 정하기", "detail": "공평한 게 먼저" }
+    },
+    {
+      "time": "D-DAY",
+      "title": "출발 전날",
+      "story": "내일이 출발이에요. 오늘 밤 나는?",
+      "A": { "emoji": "😴", "label": "설레도 푹 자기", "detail": "가서 생각하자" },
+      "B": { "emoji": "🧳", "label": "짐 세 번 확인", "detail": "혹시 모르니까" }
+    }
+  ],
+  "ranks": [
+    {
+      "afterScene": 1, "find": "꼴등", "emoji": "🍙", "name": "간식",
+      "question": "버스에서 먹을 간식! 내가 제일 먼저 고를 것은?",
+      "choices": [ { "emoji": "🍗", "label": "치킨" }, { "emoji": "🍜", "label": "컵라면" }, { "emoji": "🍫", "label": "초콜릿" }, { "emoji": "🍊", "label": "귤" } ],
+      "say": "꼴등 간식도 누군가에게는 1순위였어요!"
+    },
+    {
+      "afterScene": 3, "find": "2위", "emoji": "🎁", "name": "기념품",
+      "question": "여행 기념품! 내가 사고 싶은 것은?",
+      "choices": [ { "emoji": "🧸", "label": "인형" }, { "emoji": "🔑", "label": "키링" }, { "emoji": "🖼️", "label": "엽서" }, { "emoji": "🍪", "label": "지역 과자" } ],
+      "say": "2위까지 맞혔다면 진짜 우리 반 박사예요!"
+    },
+    {
+      "afterScene": 5, "find": "1위", "emoji": "📸", "name": "단체 사진 포즈",
+      "question": "단체 사진 포즈! 내가 하고 싶은 것은?",
+      "choices": [ { "emoji": "✌️", "label": "브이" }, { "emoji": "💪", "label": "힘자랑" }, { "emoji": "🤪", "label": "엽기 표정" }, { "emoji": "🦸", "label": "히어로" } ],
+      "say": "1위 포즈로 지금 다 같이 한 장 찍어 볼까요?"
+    }
+  ],
+  "comments": ["계획파가 생각보다 많네요", "우리 반 성격 진짜 다양함", "예측 다 틀렸어요 ㅋㅋ", "방 배정 장면 공감", "재밌었습니다", "수학여행 가고 싶다"]
+}

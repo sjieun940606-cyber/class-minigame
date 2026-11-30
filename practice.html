@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>미니게임 연습장</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#f3ead9;--paper:#fffaf0;--ink:#3b3228;--dim:#6f6356;--line:#dccdb4;--btn:#c9783f;--btn2:#9c5a2b;--A:#c9714f;--B:#55809f;--ok:#3f8f6e;--bad:#b3261e;
+  --disp:"Jua","Noto Sans KR","Malgun Gothic",sans-serif;--body:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:500;word-break:keep-all;line-height:1.55}
+button,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 60px}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(28px,4vw,40px)}
+.sub{color:var(--dim)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+h2{font-family:var(--disp);font-weight:400;font-size:23px;display:flex;gap:8px;align-items:center}
+h2 i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--btn);color:#fff;font-size:17px;flex:none}
+textarea{display:block;width:100%;height:440px;margin-top:10px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;font-family:Consolas,"D2Coding",monospace;font-size:13px;line-height:1.5;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+select{padding:9px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+.btn{border:0;cursor:pointer;border-radius:12px;padding:10px 16px;font-weight:900;background:var(--btn);color:#fff;white-space:nowrap}
+.btn:hover{background:var(--btn2)}.btn:disabled{background:#cdbfa8;cursor:not-allowed}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--btn2);border:2px solid var(--btn)}
+.res{margin-top:10px;font-size:15px}.res li{margin:3px 0 3px 18px}
+.ok{color:var(--ok);font-weight:900}.bad{color:var(--bad);font-weight:900}.warn{color:#8a6414}
+.sc{border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:#fff}
+.sc .h{display:flex;gap:8px;align-items:baseline}.sc .h b{font-size:17px}.sc .h small{background:#3b3228;color:#fff;border-radius:7px;padding:0 7px;font-size:12px}
+.sc p{font-size:14px;color:var(--dim);margin:3px 0 6px}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ab div{border:2px solid var(--A);border-radius:10px;padding:6px 8px;font-size:14px}.ab div+div{border-color:var(--B)}
+.ab b{display:block}.ab span{color:var(--dim);font-size:13px}
+.rk{background:#fbf3e3;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
+.steps{margin-top:14px;font-size:15px}.steps li{margin:4px 0 4px 20px}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}textarea{height:300px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧪 미니게임 연습장</h1>
+  <p class="sub">AI가 만들어 준 콘텐츠(JSON)를 붙여 넣고, 틀린 곳을 확인한 뒤 가상 참가자와 바로 한 판 해 보세요. 아무 데도 올라가지 않아요.</p>
+  <div class="cols">
+    <section class="card">
+      <h2><i>1</i>콘텐츠 붙여 넣기</h2>
+      <div class="row"><select id="ex" aria-label="예시 콘텐츠"><option value="">예시 불러오기…</option></select><button class="btn ghost" id="clr" type="button">지우기</button></div>
+      <textarea id="src" spellcheck="false" placeholder="AI가 준 JSON을 여기에 통째로 붙여 넣으세요. { 로 시작해서 } 로 끝나요."></textarea>
+    </section>
+    <section class="card" aria-live="polite">
+      <h2><i>2</i>검사 결과</h2>
+      <div id="res" class="res"><p class="sub">왼쪽에 붙여 넣으면 바로 검사해요.</p></div>
+      <h2 style="margin-top:18px"><i>3</i>한 판 해 보기</h2>
+      <div class="row"><button class="btn" id="play" type="button" disabled>강사 화면으로 열기 ▶</button><button class="btn ghost" id="save" type="button" disabled>JSON 파일로 저장</button></div>
+      <ol class="steps">
+        <li>새 탭에 강사 화면이 열려요.</li>
+        <li>왼쪽 아래 <b>⚙</b> → <b>🤖 연습용 봇 +5</b>를 2~3번 누르면 가상 참가자가 들어와요.</li>
+        <li>내 폰으로 QR을 찍으면 학생 화면도 함께 볼 수 있어요.</li>
+        <li>오른쪽 위 주황 버튼으로 다음 장면으로 넘어가요.</li>
+      </ol>
+      <div id="pv"></div>
+    </section>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="mg-core.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=null;
+fetch('packs/index.json').then(r=>r.json()).then(l=>{$('#ex').innerHTML+=l.map(x=>`<option value="${esc(x.id)}">${esc(x.title)} (${esc(x.topic)})</option>`).join('')}).catch(()=>{});
+$('#ex').onchange=async()=>{const id=$('#ex').value;if(!id)return;const t=await (await fetch('packs/'+id+'.json')).text();$('#src').value=t;check();$('#ex').value=''};
+$('#clr').onclick=()=>{$('#src').value='';check()};
+try{const d=localStorage.getItem('mg1_draft');if(d)$('#src').value=d}catch(e){}
+$('#src').addEventListener('input',()=>{try{localStorage.setItem('mg1_draft',$('#src').value)}catch(e){}check()});
+function check(){const t=$('#src').value.trim();cur=null;$('#play').disabled=$('#save').disabled=true;$('#pv').innerHTML='';
+  if(!t){$('#res').innerHTML='<p class="sub">왼쪽에 붙여 넣으면 바로 검사해요.</p>';return}
+  let p;const s=t.replace(/^```(json)?/,'').replace(/```$/,'').trim();
+  try{p=JSON.parse(s)}catch(e){const m=/position (\d+)/.exec(e.message);let where='';if(m){const pos=+m[1],line=s.slice(0,pos).split('\n').length;where=` (${line}번째 줄 근처)`}
+    $('#res').innerHTML=`<p class="bad">❌ JSON 모양이 깨졌어요${where}.</p><ul><li>쉼표(,)가 빠졌거나 한 개 더 있는지</li><li>따옴표가 " " 짝이 맞는지</li><li>AI에게 "JSON 문법 오류를 고쳐서 전체를 다시 줘"라고 말해 보세요</li></ul>`;return}
+  const v=MGK.validate(p);
+  $('#res').innerHTML=(v.ok?'<p class="ok">✅ 바로 쓸 수 있어요!</p>':`<p class="bad">❌ 고칠 곳이 ${v.errors.length}개 있어요</p><ul>${v.errors.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)+
+    (v.warnings.length?`<p class="warn" style="margin-top:8px">⚠ 확인해 볼 곳</p><ul class="warn">${v.warnings.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')+
+    (v.ok?'':'<p class="sub" style="margin-top:8px">이 목록을 그대로 복사해 AI에게 주고 "이 부분을 고쳐서 JSON 전체를 다시 줘"라고 하면 돼요.</p>');
+  if(Array.isArray(p.scenes))$('#pv').innerHTML=`<h2 style="margin-top:18px">미리 보기 · ${esc(p.title)}</h2><p class="sub">${esc(p.guide&&p.guide.emoji)} ${esc(p.guide&&p.guide.name)} · ${esc(p.event)} · ${esc(p.target)}</p>`+
+    p.scenes.map((c,i)=>{const rk=(p.ranks||[]).filter(r=>r.afterScene===i+1);return `<div class="sc"><div class="h"><small>${esc(c.time)}</small><b>${i+1}장 ${esc(c.title)}</b></div><p>${esc(c.story)}</p><div class="ab">${['A','B'].map(k=>{const o=c[k]||{};return `<div><b>${esc(o.emoji)} ${esc(o.label)}</b><span>${esc(o.detail)}</span></div>`}).join('')}</div></div>`+
+      rk.map(r=>`<div class="rk">${esc(r.emoji)} <b>${esc(r.name)} 순위 찾기</b> (${esc(r.find)} 맞히기) · ${esc(r.question)}<br>${(r.choices||[]).map(o=>esc((o.emoji||'')+' '+(o.label||''))).join(' · ')}</div>`).join('')}).join('');
+  if(v.ok){cur=p;$('#play').disabled=$('#save').disabled=false}}
+$('#play').onclick=()=>{if(!cur)return;try{localStorage.setItem('mg1_custom',JSON.stringify(cur));localStorage.removeItem('mg1_host')}catch(e){}window.open('index.html?host=1&pack=custom','_blank')};
+$('#save').onclick=()=>{if(!cur)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cur,null,2)],{type:'application/json'}));a.download=cur.id+'.json';a.click()};
+check();
+</script>
+</body>
+</html>
