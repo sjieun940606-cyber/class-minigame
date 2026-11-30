@@ -122,7 +122,7 @@
     send: function (row) {
       LSX.set('mg1_last', row);
       if (!MGK.sheet) return false;
-      try { fetch(MGK.sheet, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) }).catch(function () {}); } catch (e) {}
+      try { fetch(MGK.sheet, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) }).catch(function () {}); } catch (e) {}
       return true;
     },
     download: function (row) {

@@ -2949,7 +2949,7 @@ function hostMain(){
    for(let i=0;i<5;i++){const td=G.tdh[i]&&G.tdh[i][G.teams[p]];if(lp[i]&&td&&lp[i]!==td)end.diff++}}
   for(const k in paths){const a=paths[k];if(a.length>1)end.groups++;for(const p of a)end.same[p]=a.length-1}
   G.end=end;setPhase('ending');SFX.fanfare();FX.confetti(240);setTimeout(()=>FX.confetti(140),1200);for(const p of pids())World.jump(p,4)}
- let repT=0;
+ let repT=0,repRow=null;
  function report(force,manual){if(!G.sid){if(manual)toast('게임을 한 판 마친 뒤 저장할 수 있어요');return}
   const ids=pids(),real=ids.filter(p=>!P[p].bot),fb=ids.map(p=>P[p].fb).filter(f=>f&&f[0]===G.run&&typeof f[1]==='string'&&f[1].trim()).map(f=>f[1].trim().slice(0,80));
   let h=0,n=0;for(const x of G.tele||[])if(x){h+=x[0];n+=x[1]}for(const x of (G.rkh||[]))if(x){h+=x[0];n+=x[1]}
@@ -2962,9 +2962,11 @@ function hostMain(){
    '순위 결과':rk.filter(Boolean).map(x=>x.t+': '+x.c.slice().sort((a,b)=>b[1]-a[1]).map(o=>o[0]+' '+o[1]).join(' · ')).join('\n'),
    '서로 이해도(%)':n?Math.round(h/n*100):'','만족도 평균(%)':avg,'만족도 범위':sv.length?Math.min(...sv)+'~'+Math.max(...sv):'','만족도 응답':sv.length,'소감 수':fb.length,'소감':fb.join('\n'),'참가 코드':G.room+G.b,'기록 ID':G.sid},
    data:{scenes:sc,ranks:rk,sat:sv,fb}};
-  clearTimeout(repT);
+  if(manual||force){clearTimeout(repT);repT=0}
   if(manual){if(MGK.send(row))toast('📤 결과를 시트로 보냈어요');else{MGK.download(row);toast('시트가 아직 연결되지 않아 결과를 CSV 파일로 내려받았어요')}return}
-  if(force)MGK.send(row);else repT=setTimeout(()=>MGK.send(row),4000)}
+  if(force){MGK.send(row);return}
+  repRow=row;if(!repT)repT=setTimeout(()=>{repT=0;MGK.send(repRow)},4000)}
+ addEventListener('pagehide',()=>{if(repT){clearTimeout(repT);repT=0;MGK.send(repRow)}});
  function addBots(n){for(let i=0;i<n;i++){const a=rnd(ANI.length);onPlayer('bot'+uid(),{n:pickOne(ADJ)+' '+ANI[a][0],av:[a,rnd(BODY.length),rnd(HATS.length)],pos:[Math.random(),Math.random()],tb:rnd(G.nT),picks:{},dec:{},bot:1})}}
  function botTick(){for(const p of pids()){const b=P[p];if(!b.bot)continue;
    if((G.phase==='lobby'||G.phase==='intro')&&Math.random()<.04)b.pos=[Math.random(),Math.random()];
