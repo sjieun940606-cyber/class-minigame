@@ -2969,7 +2969,7 @@ function hostMain(){
  function botTick(){for(const p of pids()){const b=P[p];if(!b.bot)continue;
    if((G.phase==='lobby'||G.phase==='intro')&&Math.random()<.04)b.pos=[Math.random(),Math.random()];
    if(Math.random()<.006){const i=rnd(EMO.length);World.say(p,EMO[i][0]+' '+EMO[i][1])}
-   if(G.phase==='say'&&!(b.fb&&b.fb[0]===G.run)&&Math.random()<.04)b.fb=[G.run,pickOne(MGK.bots)];
+   if(G.phase==='say'&&!(b.fb&&b.fb[0]===G.run)&&Math.random()<.04)b.fb=[G.run,pickOne(MGK.bots)];report();
    if(G.phase==='pick'&&!b.picks[G.ch]&&Math.random()<.1){b.picks[G.ch]=Math.random()<.5?'A':'B';b.gs=b.gs||{};b.gs[G.ch]=Math.random()<.5?'A':'B';recount();pub();upd()}
    if(G.phase==='warm'&&!G.wans[G.wq]&&!(b.wm&&b.wm[G.wq])&&Math.random()<.1){b.wm=b.wm||{};b.wm[G.wq]=pickOne(['H','M','L']);b.wr=b.wr||{};b.wr[G.wq]=Math.random()<.75?pickOne(WR):pickOne(['웃음이 많아서','목소리가 커서','차분해 보여서']);wcount();pub();upd()}
    if(G.phase==='stop'){const t=G.teams[p];if(G.caps[t]===p&&!G.out[t]&&Math.random()<.06){stopAt(t,rnd(101));pub();upd()}}
