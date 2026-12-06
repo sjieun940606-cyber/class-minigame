@@ -224,7 +224,7 @@
     box-shadow: 0 4px 12px rgba(15,41,66,.12);
   }
   .mini-board {
-    align-self: flex-end; margin-top: 8px; min-width: 136px;
+    display: block; width: max-content; margin: 8px 0 0 auto;
     background: rgba(15,41,66,.7); color: #fff; border-radius: 14px;
     padding: 7px 10px; font-size: 11.5px;
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
@@ -288,22 +288,22 @@
   }
   .hh-board {
     position: absolute; top: calc(74px + env(safe-area-inset-top)); right: 16px;
-    width: 300px; max-height: calc(100vh - 150px); overflow: hidden;
-    background: rgba(15,41,66,.76); border-radius: 18px; padding: 10px 12px;
+    width: 300px; max-height: calc(100vh - 190px); overflow-y: auto;
+    background: rgba(15,41,66,.76); border-radius: 18px; padding: 10px 12px 14px;
     color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     box-shadow: 0 10px 30px rgba(0,0,0,.24);
   }
   .hh-board-head { font-size: 12.5px; font-weight: 800; opacity: .9; margin-bottom: 8px; letter-spacing: .5px; }
-  .hb-row { display: flex; align-items: center; gap: 7px; padding: 4px 0; font-size: 13px; }
+  .hb-row { display: flex; align-items: center; gap: 7px; padding: 3px 0; font-size: 13px; }
   .hb-row .hb-rank { width: 20px; text-align: right; font-family: 'Jua', sans-serif; font-size: 15px; color: #ffd147; flex: 0 0 auto; }
   .hb-row .hb-dot { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto; }
   .hb-row .hb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
   .hb-row .hb-pct { font-size: 11.5px; opacity: .85; font-variant-numeric: tabular-nums; }
-  .hb-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; margin: 1px 0 3px 27px; }
+  .hb-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; margin: 0 0 3px 27px; }
   .hb-bar i { display: block; height: 100%; background: linear-gradient(90deg,#7dd3fc,#ffb36b); border-radius: 999px; }
   .hb-row.finished .hb-pct { color: #86efac; font-weight: 800; }
   .hh-bottom {
-    position: absolute; left: 16px; bottom: calc(14px + env(safe-area-inset-bottom));
+    position: absolute; left: 16px; bottom: calc(18px + env(safe-area-inset-bottom));
     display: flex; align-items: center; gap: 10px;
   }
   .hh-count {
@@ -344,7 +344,7 @@
   }
   .result-row:last-child { border-bottom: none; }
   .result-row.me { font-weight: 900; color: #0369a1; background: #eaf7ff; border-radius: 8px; }
-  .result-row .r-rank { width: 28px; font-weight: 900; flex: 0 0 auto; }
+  .result-row .r-rank { width: 38px; font-weight: 900; flex: 0 0 auto; white-space: nowrap; }
   .result-row .r-dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
   .result-row .r-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .result-row .r-time { font-variant-numeric: tabular-nums; color: #33506b; font-weight: 700; }
@@ -614,6 +614,7 @@
   };
 
   const SC = { fovScale: 0.62 };   // per-mode projection width
+  let HUD_LAST_ZONE = '';
 
   /* ============================================================
      3. canvas
@@ -869,7 +870,7 @@
     };
 
     const leaderZ = racers.reduce((m, r) => Math.max(m, r.z), 0);
-    const inJumpView = leaderZ >= track.jump[0] - 200 && leaderZ <= track.jump[1] + 200;
+    const inJumpView = camZ >= track.jump[0] - 420 && camZ <= track.jump[1] - 260;
 
     // sky
     const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -1494,7 +1495,7 @@
   /* ============================================================
      12. PRACTICE (offline, 7 bots)
   ============================================================ */
-  const PR = { raceStart: 0, me: null, lastT: 0, bestWins: parseInt(localStorage.getItem('pr_wins') || '0', 10) };
+  const PR = { raceStart: 0, me: null, lastT: 0, simT: 0, bestWins: parseInt(localStorage.getItem('pr_wins') || '0', 10) };
 
   function startPractice(name, tube) {
     stopCountdown();
@@ -1514,11 +1515,13 @@
     runCountdown(() => {
       APP.phase = 'racing';
       PR.raceStart = nowMs();
+      PR.simT = 0;
       PR.lastT = 0;
     });
   }
 
   function resetHud() {
+    HUD_LAST_ZONE = '';
     $('hudRank').textContent = '1';
     $('hudPct').textContent = '0%';
     $('hudProgress').style.width = '0%';
@@ -1535,6 +1538,8 @@
     players: new Map(),    // id -> {id,name,tube,seen}
     raceStart: 0,
     elapsed: 0,
+    simT: 0,
+    lastZone: '',
     lastPub: 0,
     camZ: null, camX: null, camY: null,
     lastDom: 0,
@@ -1730,6 +1735,7 @@
 
     APP.phase = 'countdown';
     HOST.raceStart = 0;
+    HOST.simT = 0;
     HOST.camZ = HOST.camX = HOST.camY = null;
 
     publish({
@@ -1771,7 +1777,8 @@
   }
 
   function hostTickRace(dt) {
-    HOST.elapsed = (nowMs() - HOST.raceStart) / 1000;
+    HOST.simT = (HOST.simT || 0) + dt;
+    HOST.elapsed = HOST.simT;
     const track = APP.track;
 
     // trailing skate trails are rebuilt here so the broadcast looks alive
@@ -1779,7 +1786,7 @@
 
     APP.racers.forEach(r => {
       r.trail.push({ z: r.z, x: curveX(track, r.z) + r.xOffset, y: slopeY(r.z) + r.y });
-      if (r.trail.length > 14) r.trail.shift();
+      if (r.trail.length > 8) r.trail.shift();
     });
 
     const sorted = rankList(APP.racers);
@@ -1792,6 +1799,18 @@
         if (!r.isBot) publish({ t: 'done', i: r.id, r: r.rank, tm: +r.finishTime.toFixed(2) });
       }
     });
+
+    // zone banner for the broadcast
+    const lead = sorted[0];
+    if (lead) {
+      const zk = zoneKeyOf(track, lead.z);
+      if (zk !== HOST.lastZone) {
+        HOST.lastZone = zk;
+        if (zk === 'jump') showBanner('🚀 점프대! 도시 위로 날아올라요!');
+        else if (zk === 'pipe') showBanner('❄️ 얼음 하프파이프 구간!');
+        else if (zk === 'final') showBanner('🔥 파이널 스퍼트! 결승선이 코앞!');
+      }
+    }
 
     // broadcast at ~10Hz
     const t = nowMs();
@@ -1872,6 +1891,9 @@
     APP.phase = 'lobby';
     APP.racers = [];
     HOST.lastPub = 0;
+    HOST.simT = 0;
+    HOST.lastDom = 0;
+    HOST.lastZone = '';
     HOST.camZ = HOST.camX = HOST.camY = null;
     publishLobby();
     showScreen('hostScreen');
@@ -2040,6 +2062,7 @@
     PL.myRacer = APP.racers.find(r => r.id === PL.id) || null;
     PL.lastStateAt = 0;
     PL.lastStateE = 0;
+    PL.prevE = 0;
 
     hideScreens();
     resetHud();
@@ -2060,13 +2083,15 @@
   function applyState(m) {
     if (!Array.isArray(m.s)) return;
     const t = nowMs();
-    PL.lastStateAt = t;
-    PL.lastStateE = m.e || 0;
+    const dE = Math.max(0.1, (m.e || 0) - (PL.prevE || 0));
+    PL.prevE = m.e || 0;
     m.s.forEach(entry => {
       const id = entry[0];
       const r = APP.racers.find(x => x.id === id);
       if (!r) return;
       if (!r.target) r.target = { z: r.z, x: r.xOffset, y: r.y };
+      r.stateSpeed = (entry[1] - (r.prevZState == null ? entry[1] : r.prevZState)) / dE;
+      r.prevZState = entry[1];
       r.target.z = entry[1];
       r.target.x = entry[2];
       r.target.y = entry[3];
@@ -2089,10 +2114,10 @@
       r.xOffset += (r.target.x - r.xOffset) * k;
       r.y += (r.target.y - r.y) * k;
       const dz = (r.z - prevZ) / Math.max(dt, 0.001);
-      r.speed += (dz - r.speed) * Math.min(1, dt * 8);
+      r.speed += (dz - r.speed) * Math.min(1, dt * 6);
       r.tilt += (clamp((r.target.x - r.xOffset) / 40, -1, 1) * 0.4 - r.tilt) * Math.min(1, dt * 6);
       r.trail.push({ z: r.z, x: curveX(APP.track, r.z) + r.xOffset, y: slopeY(r.z) + r.y });
-      if (r.trail.length > 14) r.trail.shift();
+      if (r.trail.length > 8) r.trail.shift();
     });
   }
 
@@ -2204,17 +2229,18 @@
   let idleBuilt = false;
 
   function frame(now) {
-    const dt = Math.min(0.05, (now - (lastFrame || now)) / 1000);
+    const dt = Math.min(0.08, (now - (lastFrame || now)) / 1000);
     lastFrame = now;
 
     if (APP.mode === 'practice') {
       const me = APP.racers[0];
       if (APP.phase === 'racing' && me) {
-        PL.elapsed = (now - PR.raceStart) / 1000;
+        PR.simT += dt;
+        PL.elapsed = PR.simT;
         stepRace(APP.track, APP.racers, dt, PL.elapsed, () => inputSteer());
         APP.racers.forEach(r => {
           r.trail.push({ z: r.z, x: curveX(APP.track, r.z) + r.xOffset, y: slopeY(r.z) + r.y });
-          if (r.trail.length > 14) r.trail.shift();
+          if (r.trail.length > 8) r.trail.shift();
         });
         updateRaceHud(me, APP.track, APP.racers);
         if (me.finished) finishPractice(me);
@@ -2284,17 +2310,24 @@
     }, { fovScale: 0.62 });
   }
 
-  function updateRaceHud(me, track, racers) {
-    const pct = clamp(Math.round(me.z / track.len * 100), 0, 100);
+  function updateRaceHud(me, track, racers) {    const pct = clamp(Math.round(me.z / track.len * 100), 0, 100);
     $('hudPct').textContent = pct + '%';
     $('hudProgress').style.width = pct + '%';
-    $('hudSpeed').textContent = String(Math.max(0, Math.round(me.speed * 0.38)));
+    const shownSpeed = me.stateSpeed != null ? me.stateSpeed : me.speed;
+    $('hudSpeed').textContent = String(Math.max(0, Math.round(shownSpeed * 0.38)));
 
     const zk = zoneKeyOf(track, me.z);
     if (zk === 'jump') $('hudZone').textContent = '🏙️ 도시 위 비행';
     else if (zk === 'pipe') $('hudZone').textContent = '❄️ 얼음 하프파이프';
     else if (zk === 'final') $('hudZone').textContent = '🔥 파이널 스퍼트';
     else $('hudZone').textContent = '❄️ 눈 슬로프';
+
+    if (zk !== HUD_LAST_ZONE) {
+      HUD_LAST_ZONE = zk;
+      if (zk === 'jump') showBanner('🚀 점프대! 도시 위로 날아올라요!');
+      else if (zk === 'pipe') showBanner('❄️ 얼음 하프파이프 구간 진입!');
+      else if (zk === 'final') showBanner('🏁 결승선이 얼마 안 남았어요!');
+    }
 
     const sorted = rankList(racers);
     const myRank = Math.max(1, sorted.findIndex(r => r.id === me.id) + 1);
