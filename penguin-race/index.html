@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f2942">
+<title>펭귄 튜브 레이스 · QR 멀티플레이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #ff6b2b;
+    --ice: #38bdf8;
+    --navy: #0f2942;
+    --card-bg: rgba(255, 255, 255, 0.94);
+    --card-border: rgba(255, 255, 255, 0.85);
+    --text: #0f2942;
+    --muted: #55708a;
+    --ok: #16a34a;
+    --warn: #d97706;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: linear-gradient(180deg, #5ec2ff 0%, #a8e1ff 55%, #e8f7ff 100%);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    color: var(--text);
+    touch-action: none;
+    user-select: none; -webkit-user-select: none;
+  }
+  #gameCanvas { display: block; width: 100%; height: 100%; position: fixed; inset: 0; z-index: 0; }
+
+  /* ---------- general overlay / panel ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+    background: radial-gradient(circle at 50% 22%, rgba(255,255,255,0.22), rgba(15,41,66,0.42));
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    transition: opacity .2s ease;
+    overflow-y: auto;
+  }
+  .overlay.hidden { display: none; }
+
+  .panel {
+    width: 100%; max-width: 430px;
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 24px;
+    padding: 22px 20px;
+    box-shadow: 0 20px 50px rgba(15, 41, 66, 0.26);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  .panel.wide { max-width: 620px; }
+
+  .title-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #e0f4ff; color: #0369a1;
+    font-size: 12px; font-weight: 800;
+    padding: 5px 11px; border-radius: 999px; margin-bottom: 8px;
+  }
+  h1 {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 28px; margin: 0 0 6px; line-height: 1.15; color: var(--navy);
+  }
+  h1.big { font-size: 34px; }
+  .subtitle { font-size: 13.5px; color: var(--muted); margin: 0 0 16px; line-height: 1.5; }
+  .fine { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 10px 0 0; }
+
+  .field-label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+
+  .text-input {
+    width: 100%; padding: 12px 14px; border-radius: 14px;
+    border: 2px solid #d7e8f5; background: #f8fcff;
+    font-size: 16px; font-weight: 700; color: var(--navy);
+    outline: none; margin-bottom: 12px;
+    user-select: text; -webkit-user-select: text;
+    font-family: inherit;
+  }
+  .text-input:focus { border-color: var(--ice); background: #fff; }
+
+  .primary-btn {
+    width: 100%; padding: 15px; border: none; border-radius: 16px;
+    background: linear-gradient(180deg, #ff7e42 0%, #f05617 100%);
+    color: #fff; font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 19px; font-weight: 700; letter-spacing: .3px;
+    cursor: pointer; box-shadow: 0 8px 20px rgba(240, 86, 23, 0.35);
+    transition: transform .1s ease;
+  }
+  .primary-btn:active { transform: scale(.97); }
+  .primary-btn:disabled { opacity: .55; filter: grayscale(.3); }
+
+  .secondary-btn {
+    width: 100%; padding: 13px; margin-top: 10px;
+    border: 2px solid #d7e8f5; border-radius: 14px;
+    background: #fff; color: var(--navy);
+    font-size: 14.5px; font-weight: 800; cursor: pointer;
+    font-family: inherit;
+  }
+  .secondary-btn:active { background: #f1f8ff; }
+
+  .divider { height: 1px; background: #e3eefa; margin: 16px 0; }
+
+  /* home */
+  .code-row { display: flex; gap: 8px; }
+  .code-row .text-input { margin-bottom: 0; text-transform: uppercase; letter-spacing: 6px; text-align: center; font-size: 20px; font-weight: 900; }
+  .go-btn {
+    flex: 0 0 auto; padding: 0 20px; border: none; border-radius: 14px;
+    background: var(--navy); color: #fff; font-weight: 800; font-size: 15px;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* tube picker */
+  .tube-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 14px; }
+  .tube-btn {
+    aspect-ratio: 1; border-radius: 14px; border: 2.5px solid transparent;
+    background: #f0f8ff; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0; transition: transform .12s ease, border-color .12s ease;
+  }
+  .tube-btn.active { border-color: var(--navy); background: #fff; transform: scale(1.06); box-shadow: 0 4px 12px rgba(15,41,66,.16); }
+  .tube-swatch { width: 26px; height: 26px; border-radius: 50%; border: 4px solid currentColor; background: rgba(255,255,255,.7); }
+
+  .control-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pill-btn {
+    padding: 11px 8px; border-radius: 14px; border: 2px solid #d7e8f5;
+    background: #f8fcff; font-size: 13px; font-weight: 800; color: var(--muted);
+    cursor: pointer; text-align: center; font-family: inherit;
+  }
+  .pill-btn.active { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
+
+  .how-box {
+    background: #f1f8ff; border-radius: 14px; padding: 11px 13px;
+    font-size: 12.5px; color: #2c4a66; line-height: 1.55; margin: 14px 0;
+  }
+  .how-box b { color: var(--navy); }
+
+  /* ---------- host lobby ---------- */
+  .host-wrap {
+    width: 100%; max-width: 980px;
+    display: flex; gap: 18px; align-items: stretch;
+  }
+  .host-card {
+    background: var(--card-bg); border: 2px solid var(--card-border);
+    border-radius: 26px; padding: 22px; box-shadow: 0 20px 50px rgba(15,41,66,.26);
+  }
+  .host-left { flex: 1.15; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .host-right { flex: 1; display: flex; flex-direction: column; }
+  .room-label { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 2px; margin-top: 4px; }
+  .room-code {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 64px; line-height: 1.05; letter-spacing: 10px; color: var(--navy);
+    margin: 0 0 4px; padding-left: 10px;
+  }
+  .qr-box {
+    background: #fff; border-radius: 18px; padding: 10px; margin: 10px 0 8px;
+    box-shadow: 0 8px 22px rgba(15,41,66,.14);
+  }
+  .qr-box img, .qr-box canvas { display: block; width: 196px; height: 196px; }
+  .join-url {
+    font-size: 12px; font-weight: 700; color: #0369a1; word-break: break-all;
+    background: #eaf7ff; border-radius: 10px; padding: 7px 10px; width: 100%;
+  }
+  .btn-row { display: flex; gap: 8px; width: 100%; margin-top: 10px; }
+  .mini-btn {
+    flex: 1; padding: 10px 8px; border-radius: 12px; border: 2px solid #d7e8f5;
+    background: #fff; font-size: 12.5px; font-weight: 800; color: var(--navy);
+    cursor: pointer; font-family: inherit;
+  }
+  .mini-btn:active { background: #f1f8ff; }
+
+  .side-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-weight: 800; font-size: 14px; }
+  .conn { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+  .conn.ok { background: #dcfce7; color: #15803d; }
+  .conn.bad { background: #fef3c7; color: #b45309; }
+
+  .player-grid {
+    flex: 1; min-height: 150px; max-height: 300px; overflow-y: auto;
+    background: #f5fafe; border-radius: 16px; padding: 10px;
+    display: flex; flex-wrap: wrap; gap: 7px; align-content: flex-start;
+  }
+  .p-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff; border: 2px solid #e3eefa; border-radius: 999px;
+    padding: 5px 11px 5px 7px; font-size: 13px; font-weight: 800; color: var(--navy);
+    max-width: 100%;
+  }
+  .p-chip .dot { width: 16px; height: 16px; border-radius: 50%; flex: 0 0 auto; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+  .p-empty { color: var(--muted); font-size: 13px; font-weight: 700; padding: 8px 6px; line-height: 1.5; }
+  .ai-note { margin-top: 8px; font-size: 12px; font-weight: 700; color: #0369a1; }
+
+  .switch-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--navy); cursor: pointer; margin: 12px 0; }
+  .switch-row input { width: 20px; height: 20px; accent-color: #0284c7; }
+
+  /* ---------- in-game HUD (participant / practice) ---------- */
+  .hud {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  }
+  .hud.hidden { display: none; }
+  .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .rank-card {
+    background: rgba(15,41,66,.78); color: #fff; border-radius: 16px;
+    padding: 8px 14px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: baseline; gap: 4px; box-shadow: 0 6px 16px rgba(0,0,0,.18);
+  }
+  .rank-num { font-family: 'Jua', sans-serif; font-size: 32px; font-weight: 800; line-height: 1; color: #ffd147; }
+  .rank-total { font-size: 13px; font-weight: 700; opacity: .85; }
+  .progress-wrap {
+    flex: 1; max-width: 240px; background: rgba(255,255,255,.88);
+    border-radius: 16px; padding: 8px 12px; box-shadow: 0 6px 16px rgba(15,41,66,.12);
+  }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--navy); margin-bottom: 5px; }
+  .progress-bar-bg { position: relative; height: 8px; border-radius: 999px; background: #dbeafe; overflow: hidden; }
+  .progress-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg,#38bdf8,#ff6b2b); transition: width .15s linear; }
+  .hud-actions { display: flex; gap: 6px; pointer-events: auto; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px; border: none;
+    background: rgba(255,255,255,.9); color: var(--navy); font-size: 18px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15,41,66,.12);
+  }
+  .mini-board {
+    align-self: flex-end; margin-top: 8px; min-width: 136px;
+    background: rgba(15,41,66,.7); color: #fff; border-radius: 14px;
+    padding: 7px 10px; font-size: 11.5px;
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  .board-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; opacity: .9; }
+  .board-row.me { color: #ffd147; font-weight: 800; opacity: 1; }
+
+  .zone-banner {
+    align-self: center; background: rgba(15,41,66,.86); color: #fff;
+    padding: 8px 18px; border-radius: 999px;
+    font-family: 'Jua', 'Pretendard', sans-serif; font-size: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.22);
+    opacity: 0; transform: translateY(-10px) scale(.95);
+    transition: opacity .25s ease, transform .25s ease;
+    position: fixed; left: 50%; top: 20%; margin-left: 0; translate: -50% 0;
+    z-index: 16; pointer-events: none; white-space: nowrap; max-width: 92vw;
+    text-align: center;
+  }
+  .zone-banner.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  .countdown-txt {
+    position: fixed; left: 50%; top: 42%; transform: translate(-50%,-50%);
+    font-family: 'Jua', 'Pretendard', sans-serif; font-size: 84px; color: #fff;
+    text-shadow: 0 6px 0 #0f2942, 0 12px 28px rgba(0,0,0,.35);
+    z-index: 15; pointer-events: none; display: none;
+  }
+
+  .hud-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .speed-pill {
+    background: rgba(255,255,255,.9); border-radius: 14px; padding: 7px 12px;
+    font-size: 12px; font-weight: 900; color: var(--navy); box-shadow: 0 4px 12px rgba(15,41,66,.12);
+  }
+  .steer-hint {
+    background: rgba(15,41,66,.62); color: #fff; border-radius: 999px;
+    padding: 6px 12px; font-size: 11.5px; font-weight: 700;
+  }
+  .touch-pads { display: flex; gap: 8px; pointer-events: auto; }
+  .touch-pad {
+    width: 58px; height: 48px; border-radius: 14px; border: 2px solid rgba(255,255,255,.85);
+    background: rgba(15,41,66,.5); color: #fff; font-size: 19px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .touch-pad:active { background: rgba(255,107,43,.9); }
+
+  /* ---------- host race HUD ---------- */
+  .host-hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+  .host-hud.hidden { display: none; }
+  .hh-top {
+    position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 16px; right: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .hh-timer {
+    background: rgba(15,41,66,.8); color: #fff; border-radius: 16px;
+    padding: 8px 16px; font-family: 'Jua', sans-serif; font-size: 26px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  }
+  .hh-timer small { font-size: 13px; opacity: .8; margin-left: 3px; font-family: 'Pretendard', sans-serif; }
+  .hh-cam {
+    background: rgba(15,41,66,.55); color: #fff; border-radius: 999px;
+    padding: 7px 14px; font-size: 12.5px; font-weight: 700;
+  }
+  .hh-board {
+    position: absolute; top: calc(74px + env(safe-area-inset-top)); right: 16px;
+    width: 300px; max-height: calc(100vh - 150px); overflow: hidden;
+    background: rgba(15,41,66,.76); border-radius: 18px; padding: 10px 12px;
+    color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.24);
+  }
+  .hh-board-head { font-size: 12.5px; font-weight: 800; opacity: .9; margin-bottom: 8px; letter-spacing: .5px; }
+  .hb-row { display: flex; align-items: center; gap: 7px; padding: 4px 0; font-size: 13px; }
+  .hb-row .hb-rank { width: 20px; text-align: right; font-family: 'Jua', sans-serif; font-size: 15px; color: #ffd147; flex: 0 0 auto; }
+  .hb-row .hb-dot { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto; }
+  .hb-row .hb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .hb-row .hb-pct { font-size: 11.5px; opacity: .85; font-variant-numeric: tabular-nums; }
+  .hb-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; margin: 1px 0 3px 27px; }
+  .hb-bar i { display: block; height: 100%; background: linear-gradient(90deg,#7dd3fc,#ffb36b); border-radius: 999px; }
+  .hb-row.finished .hb-pct { color: #86efac; font-weight: 800; }
+  .hh-bottom {
+    position: absolute; left: 16px; bottom: calc(14px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hh-count {
+    background: rgba(15,41,66,.7); color: #fff; border-radius: 999px;
+    padding: 7px 14px; font-size: 12.5px; font-weight: 800;
+  }
+
+  /* ---------- waiting room ---------- */
+  .me-chip {
+    display: flex; align-items: center; gap: 10px; background: #f1f8ff;
+    border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+    font-size: 15px; font-weight: 800;
+  }
+  .me-chip .dot { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+  .lobby-list {
+    display: flex; flex-wrap: wrap; gap: 7px; min-height: 46px;
+    background: #f8fcff; border-radius: 14px; padding: 10px; margin-bottom: 10px;
+  }
+  .lobby-list .p-chip { font-size: 12.5px; }
+
+  /* ---------- result ---------- */
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 12px 0 14px; }
+  .podium-slot {
+    flex: 1; background: #f1f8ff; border-radius: 14px; padding: 10px 6px;
+    text-align: center; border: 2px solid transparent; min-height: 88px;
+  }
+  .podium-slot.first { background: #fff8db; border-color: #f59e0b; padding-top: 12px; }
+  .podium-slot.me { box-shadow: 0 0 0 2px #0284c7; }
+  .podium-medal { font-size: 22px; }
+  .podium-name { font-size: 12.5px; font-weight: 800; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .podium-time { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .result-list { background: #f8fbff; border-radius: 14px; padding: 8px 10px; margin-bottom: 14px; max-height: 190px; overflow-y: auto; }
+  .result-list.tall { max-height: 38vh; }
+  .result-row {
+    display: flex; align-items: center; gap: 8px; padding: 6px 4px;
+    font-size: 13px; border-bottom: 1px solid #e6f0fa;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row.me { font-weight: 900; color: #0369a1; background: #eaf7ff; border-radius: 8px; }
+  .result-row .r-rank { width: 28px; font-weight: 900; flex: 0 0 auto; }
+  .result-row .r-dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+  .result-row .r-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .result-row .r-time { font-variant-numeric: tabular-nums; color: #33506b; font-weight: 700; }
+
+  @media (max-width: 820px) {
+    .host-wrap { flex-direction: column; max-width: 430px; }
+    .room-code { font-size: 52px; }
+    .hh-board { width: 190px; }
+    .hh-board .hb-pct { display: none; }
+    .hh-cam { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+<div id="countdownEl" class="countdown-txt">3</div>
+<div id="zoneBanner" class="zone-banner"></div>
+
+<!-- ================= HOME ================= -->
+<div id="homeScreen" class="overlay">
+  <div class="panel">
+    <div class="title-badge">🐧 실시간 멀티 튜브 레이싱</div>
+    <h1>펭귄 튜브 레이스</h1>
+    <p class="subtitle">폰을 기울여 달리고, 점프대로 도시 위를 날아 결승선을 향해요!<br>QR 한 번이면 우리 반 모두가 같은 얼음판에서 겨룹니다.</p>
+
+    <button id="hostOpenBtn" class="primary-btn">🖥️ 큰 화면 열기 (방 만들기 / QR 생성)</button>
+
+    <div class="divider"></div>
+
+    <label class="field-label" for="homeCodeInput">🎮 방 코드로 들어가기</label>
+    <div class="code-row">
+      <input id="homeCodeInput" class="text-input" type="text" maxlength="4" inputmode="latin" autocapitalize="characters" placeholder="ABCD">
+      <button id="joinByCodeBtn" class="go-btn">입장</button>
+    </div>
+
+    <button id="practiceBtn" class="secondary-btn">🐧 혼자 연습하기 (AI 펭귄 7마리)</button>
+    <p class="fine">큰 화면에서 방을 열면 QR이 나와요. 카메라로 찍으면 바로 그 방으로 들어갑니다.</p>
+  </div>
+</div>
+
+<!-- ================= HOST ================= -->
+<div id="hostScreen" class="overlay hidden">
+  <div class="host-wrap">
+    <div class="host-card host-left">
+      <div class="title-badge">🖥️ 진행자 화면</div>
+      <h1>펭귄 튜브 레이스</h1>
+      <div class="room-label">방 코드</div>
+      <div id="hostRoomCode" class="room-code">----</div>
+      <div class="qr-box"><div id="qrBox"></div></div>
+      <div id="hostJoinUrl" class="join-url"></div>
+      <div class="btn-row">
+        <button id="copyLinkBtn" class="mini-btn">🔗 링크 복사</button>
+        <button id="copyCodeBtn" class="mini-btn">🔤 코드 복사</button>
+      </div>
+    </div>
+
+    <div class="host-card host-right">
+      <div class="side-head">
+        <span>👥 접속자 <b id="playerCount">0</b>명</span>
+        <span id="connBadgeHost" class="conn bad">🟡 연결 중</span>
+      </div>
+      <div id="playerList" class="player-grid">
+        <div class="p-empty">아직 아무도 없어요.<br>학생들이 QR을 찍고 입장하면 여기에 이름이 떠요.</div>
+      </div>
+      <div id="aiNote" class="ai-note">🤖 빈자리는 AI 펭귄이 채워요</div>
+
+      <label class="switch-row"><input type="checkbox" id="fillAiToggle" checked> 🤖 빈자리 AI 펭귄 채우기</label>
+
+      <span class="field-label">⚡ 코스 길이</span>
+      <div class="control-pills" style="margin-bottom:14px">
+        <button class="pill-btn active" data-len="short">빠른 45초</button>
+        <button class="pill-btn" data-len="long">표준 70초</button>
+      </div>
+
+      <button id="hostStartBtn" class="primary-btn">🏁 레이스 시작!</button>
+      <p class="fine">준비되면 시작을 누르세요. 3·2·1 카운트다운 후 모두 함께 출발해요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HOST RACE HUD ================= -->
+<div id="hostHud" class="host-hud hidden">
+  <div class="hh-top">
+    <div class="hh-timer"><span id="hostTimer">0.0</span><small>초</small></div>
+    <div class="hh-cam">🎥 선두 추적 카메라</div>
+  </div>
+  <div class="hh-board">
+    <div class="hh-board-head">🏁 실시간 순위</div>
+    <div id="hostBoard"></div>
+  </div>
+  <div class="hh-bottom">
+    <span id="hostRacersLbl" class="hh-count">참가 0명</span>
+    <span id="connBadgeHost2" class="conn bad">🟡 연결 중</span>
+  </div>
+</div>
+
+<!-- ================= HOST RESULT ================= -->
+<div id="hostResult" class="overlay hidden">
+  <div class="panel wide">
+    <div class="title-badge">🏆 FINISH! 결승선 통과</div>
+    <h1 id="hostResultHead">레이스 결과</h1>
+    <p id="hostResultSub" class="subtitle"></p>
+    <div id="hostPodium" class="podium"></div>
+    <div id="hostResultList" class="result-list tall"></div>
+    <button id="hostAgainBtn" class="primary-btn">🔄 같은 방에서 다시 달리기</button>
+    <p class="fine">방 코드와 QR은 그대로예요. 다시 누르면 같은 멤버가 한 판 더 달려요.</p>
+  </div>
+</div>
+
+<!-- ================= PLAYER JOIN ================= -->
+<div id="joinScreen" class="overlay hidden">
+  <div class="panel">
+    <div class="title-badge">🐧❄️ 방 <b id="joinRoomLabel">----</b> 입장</div>
+    <h1>펭귄 튜브 레이스</h1>
+    <p class="subtitle">이름을 적고 내 튜브 색을 골라 주세요. 호스트가 시작하면 함께 출발해요!</p>
+
+    <label class="field-label" for="nickInput">내 펭귄 이름</label>
+    <input id="nickInput" class="text-input" type="text" maxlength="10" placeholder="닉네임 입력" autocapitalize="off" autocomplete="off">
+
+    <span class="field-label">튜브 색상</span>
+    <div id="tubeGrid" class="tube-grid"></div>
+
+    <div class="how-box">
+      <b>조종 방법</b> · 폰을 <b>좌우로 기울이기</b>, 화면 <b>드래그</b>, 하단 <b>◀ ▶</b> 버튼 모두 돼요.
+    </div>
+
+    <button id="joinBtn" class="primary-btn">🎮 입장하기</button>
+    <div id="joinErr" class="fine" style="color:#b91c1c;font-weight:700"></div>
+  </div>
+</div>
+
+<!-- ================= PLAYER WAITING ================= -->
+<div id="waitScreen" class="overlay hidden">
+  <div class="panel">
+    <div class="title-badge">⏳ 대기실 · 방 <b id="waitRoomLabel">----</b></div>
+    <h1 id="waitHead">입장 완료!</h1>
+    <p class="subtitle" id="waitSub">호스트가 시작을 누르면 출발해요!</p>
+
+    <div id="waitMeChip" class="me-chip"></div>
+
+    <div class="side-head" style="margin-bottom:6px">
+      <span>👥 지금 <b id="waitCount">0</b>명 접속</span>
+      <span id="connBadgeWait" class="conn bad">🟡 연결 중</span>
+    </div>
+    <div id="waitList" class="lobby-list"></div>
+
+    <div class="how-box" style="margin-top:12px">
+      📱 시작하면 <b>3·2·1</b> 카운트다운 뒤 폰을 기울여 달려요!<br>
+      ⚖️ 버튼을 누르면 지금 자세가 <b>정면</b>으로 맞춰져요.
+    </div>
+
+    <button id="leaveBtn" class="secondary-btn">나가기</button>
+  </div>
+</div>
+
+<!-- ================= PLAYER RACE HUD ================= -->
+<div id="hud" class="hud hidden">
+  <div>
+    <div class="hud-top">
+      <div class="rank-card">
+        <span id="hudRank" class="rank-num">1</span>
+        <span class="rank-total">/ <span id="hudTotal">8</span>위</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="hudZone">❄️ 눈 슬로프</span>
+          <span id="hudPct">0%</span>
+        </div>
+        <div class="progress-bar-bg"><div id="hudProgress" class="progress-bar-fill"></div></div>
+      </div>
+      <div class="hud-actions">
+        <button id="calBtn" class="icon-btn" title="기울기 영점 맞추기">⚖️</button>
+      </div>
+    </div>
+    <div id="miniBoard" class="mini-board"></div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="speed-pill">⚡ <span id="hudSpeed">0</span> km/h</div>
+    <div id="steerHint" class="steer-hint">📱 폰 기울이기 / 드래그</div>
+    <div class="touch-pads">
+      <button id="leftPad" class="touch-pad">◀</button>
+      <button id="rightPad" class="touch-pad">▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PLAYER RESULT ================= -->
+<div id="resultOverlay" class="overlay hidden">
+  <div class="panel">
+    <div class="title-badge">🏆 FINISH! 결승선 통과</div>
+    <h1 id="resultHeadline">1등으로 완주했어요!</h1>
+    <p id="resultSub" class="subtitle"></p>
+
+    <div id="podiumEl" class="podium"></div>
+    <div id="resultListEl" class="result-list"></div>
+
+    <button id="retryBtn" class="secondary-btn" style="display:none">🔄 한 판 더 달리기</button>
+    <div id="resultNote" class="how-box">호스트가 다시 시작하면 새 레이스가 열려요. 잠시 이 화면에서 기다려 주세요!</div>
+    <button id="resultHomeBtn" class="secondary-btn">🏠 처음 화면으로</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     0. helpers
+  ============================================================ */
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nowMs = () => (window.performance && performance.now ? performance.now() : Date.now());
+  const fmtTime = t => (t == null ? '-' : t.toFixed(2) + '초');
+  const cleanName = n => String(n || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, 10) || '펭귄';
+
+  const loadScript = src => new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = true;
+    s.onload = () => res(true);
+    s.onerror = () => rej(new Error('script fail: ' + src));
+    document.head.appendChild(s);
+  });
+
+  /* ============================================================
+     1. constants
+  ============================================================ */
+  const TUBES = [
+    { id: 'blue',   name: '파랑',   main: '#2563eb', light: '#60a5fa', dark: '#1e40af', hat: '#f43f5e' },
+    { id: 'pink',   name: '분홍',   main: '#ec4899', light: '#f472b6', dark: '#9d174d', hat: '#38bdf8' },
+    { id: 'mint',   name: '민트',   main: '#10b981', light: '#34d399', dark: '#065f46', hat: '#f59e0b' },
+    { id: 'gold',   name: '노랑',   main: '#f59e0b', light: '#fbbf24', dark: '#b45309', hat: '#3b82f6' },
+    { id: 'purple', name: '보라',   main: '#8b5cf6', light: '#a78bfa', dark: '#5b21b6', hat: '#fde047' },
+    { id: 'orange', name: '주황',   main: '#f97316', light: '#fb923c', dark: '#c2410c', hat: '#22d3ee' }
+  ];
+  const tubeOf = id => TUBES.find(t => t.id === id) || TUBES[0];
+
+  const BOT_NAMES = ['민수', '서연', '지훈', '하은', '도윤', '수빈', '예준', '유나', '태현', '소율', '준서', '다온', '하린', '시우'];
+  const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const TOPIC_BASE = 'kpri-penguin-race';
+  const MQTT_CDN = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
+  const MQTT_CDN_ALT = 'https://unpkg.com/mqtt@5.17.0/dist/mqtt.min.js';
+  const QR_CDN = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const MAX_RACERS = 10;
+
+  function makeCode() {
+    let s = '';
+    for (let i = 0; i < 4; i++) s += ROOM_CHARS[Math.floor(Math.random() * ROOM_CHARS.length)];
+    return s;
+  }
+
+  /* ============================================================
+     2. app state
+  ============================================================ */
+  const APP = {
+    mode: 'home',          // home | host | player | practice
+    phase: 'idle',         // idle | lobby | countdown | racing | result
+    course: 'short',
+    track: null,
+    racers: [],
+    room: '',
+    fillAI: true
+  };
+
+  const SC = { fovScale: 0.62 };   // per-mode projection width
+
+  /* ============================================================
+     3. canvas
+  ============================================================ */
+  const canvas = $('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const snow = [];
+  function seedSnow() {
+    snow.length = 0;
+    const n = Math.round((W * H) / 16000);
+    for (let i = 0; i < Math.min(110, Math.max(30, n)); i++) {
+      snow.push({ x: Math.random() * W, y: Math.random() * H, r: rand(1.4, 3.6), vy: rand(1.2, 3.0), vx: rand(-.6, .6) });
+    }
+  }
+  seedSnow();
+  window.addEventListener('resize', seedSnow);
+
+  /* ============================================================
+     4. track
+  ============================================================ */
+  function makeTrack(kind) {
+    const long = kind === 'long';
+    const len = long ? 23000 : 15000;
+    const jump = [len * 0.22, len * 0.40];
+    const pipe = [len * 0.46, len * 0.76];
+
+    const pads = [];
+    for (let z = 700; z < jump[0] - 300; z += 800) {
+      pads.push({ z, x: ((Math.floor(z / 800) % 3) - 1) * 140, w: 95, type: 'boost' });
+    }
+    pads.push({ z: jump[0], x: 0, w: 360, type: 'jump' });
+
+    for (let z = pipe[0] + 450; z < pipe[1] - 400; z += 850) {
+      pads.push({ z, x: Math.sin(z * 0.002) * 150, w: 95, type: 'boost' });
+    }
+    for (let z = pipe[1] + 500; z < len - 700; z += 650) {
+      const off = ((Math.floor(z / 650) % 3) - 1) * 150;
+      pads.push({ z, x: off, w: 95, type: 'boost' });
+      if (Math.floor(z / 650) % 2 === 0) pads.push({ z: z + 260, x: -off * 0.7, w: 62, type: 'bump' });
+    }
+
+    const buildings = [];
+    for (let z = jump[0] + 250; z < jump[1] + 420; z += 190) {
+      for (let side = -3; side <= 3; side++) {
+        if (side === 0 && Math.random() < 0.35) continue;
+        buildings.push({
+          z: z + rand(-40, 40),
+          x: side * 235 + rand(-45, 45),
+          w: rand(95, 175),
+          h: rand(160, 420),
+          color: 'hsl(' + (215 + Math.random() * 20) + ',35%,' + (20 + Math.random() * 14) + '%)'
+        });
+      }
+    }
+    return { len, jump, pipe, pads, buildings, kind };
+  }
+
+  function curveX(t, z) {
+    if (z > t.jump[0] && z < t.jump[1]) {
+      const j = t.jump[0];
+      return Math.sin(j * 0.00055) * 180 + Math.cos(j * 0.00025) * 90;
+    }
+    return Math.sin(z * 0.00055) * 180 + Math.cos(z * 0.00025) * 90;
+  }
+  const halfWidth = (t, z) => (z >= t.pipe[0] && z <= t.pipe[1] ? 290 : 330);
+  const slopeY = z => -z * 0.11;
+
+  function zonesOf(t) {
+    return {
+      jump: [t.jump[0], t.jump[1]],
+      pipe: [t.pipe[0], t.pipe[1]],
+      final: [t.pipe[1], t.len]
+    };
+  }
+
+  function zoneKeyOf(t, z) {
+    if (z >= t.jump[0] && z <= t.jump[1]) return 'jump';
+    if (z >= t.pipe[0] && z <= t.pipe[1]) return 'pipe';
+    if (z > t.pipe[1]) return 'final';
+    return 'slope';
+  }
+
+  /* ============================================================
+     5. racers + physics
+  ============================================================ */
+  function mkRacer(spec, idx) {
+    const tubeId = TUBES.some(t => t.id === spec.tube) ? spec.tube : 'blue';
+    return {
+      id: spec.id,
+      name: cleanName(spec.name),
+      tube: tubeOf(tubeId),
+      tubeId,
+      isBot: !!spec.isBot,
+      isMe: !!spec.isMe,
+      z: -Math.floor(idx / 5) * 80,
+      xOffset: ((idx % 5) - 2) * 115,
+      vx: 0, y: 0, vy: 0,
+      speed: 0, tilt: 0, boostTimer: 0,
+      finished: false, finishTime: 0,
+      trail: [],
+      rank: idx + 1,
+      skill: 0.90 + Math.random() * 0.14,
+      aiPhase: Math.random() * Math.PI * 2,
+      steerInput: 0,
+      lastSteerAt: 0,
+      target: null,
+      prevZ: 0
+    };
+  }
+
+  function buildRacers(humans, withBots, botCount) {
+    const list = [];
+    humans.forEach((h, i) => list.push(mkRacer({ id: h.id, name: h.name, tube: h.tube, isMe: !!h.isMe }, i)));
+    if (withBots) {
+      const used = new Set(list.map(r => r.name));
+      const names = [...BOT_NAMES].sort(() => Math.random() - 0.5);
+      let added = 0;
+      for (let i = 0; i < names.length && added < botCount; i++) {
+        if (used.has(names[i])) continue;
+        used.add(names[i]);
+        list.push(mkRacer({ id: 'bot' + (added + 1) + '_' + Math.random().toString(36).slice(2, 6), name: names[i], tube: TUBES[(list.length + 1) % TUBES.length].id, isBot: true }, list.length));
+        added++;
+      }
+    }
+    return list;
+  }
+
+  function rankList(racers) {
+    const finKey = r => (r.finishTime != null ? r.finishTime : 1e9 - (r.finRank || r.rank || 0));
+    return [...racers].sort((a, b) => {
+      if (a.finished && b.finished) return finKey(a) - finKey(b);
+      if (a.finished) return -1;
+      if (b.finished) return 1;
+      return b.z - a.z;
+    });
+  }
+
+  // one physics step for every racer
+  function stepRace(track, racers, dt, elapsed, getPlayerSteer) {
+    racers.forEach(r => {
+      if (r.finished) {
+        r.speed = Math.max(0, r.speed - 240 * dt);
+        r.z += r.speed * dt;
+        return;
+      }
+
+      const inJump = r.z >= track.jump[0] && r.z <= track.jump[1];
+      const inPipe = r.z >= track.pipe[0] && r.z <= track.pipe[1];
+      const hw = halfWidth(track, r.z);
+
+      let steer;
+      if (r.isBot) {
+        let target;
+        const nextPad = track.pads.find(p => p.type === 'boost' && p.z > r.z && p.z < r.z + 700);
+        target = nextPad ? nextPad.x : Math.sin(elapsed * 1.1 + r.aiPhase) * 160;
+        steer = clamp((target - r.xOffset) / 140, -0.85, 0.85);
+      } else if (getPlayerSteer && r.isMe) {
+        steer = getPlayerSteer();
+      } else {
+        steer = (nowMs() - r.lastSteerAt > 700) ? 0 : clamp(r.steerInput, -1, 1);
+      }
+
+      const steerAccel = inJump ? 520 : 950;
+      r.vx += steer * steerAccel * dt;
+
+      if (inPipe) {
+        const normX = r.xOffset / hw;
+        r.vx -= normX * 420 * dt;
+        if (Math.abs(normX) > 0.45) r.speed += 65 * dt;
+      }
+
+      r.vx *= Math.pow(0.08, dt);
+      r.xOffset += r.vx * dt;
+
+      if (r.xOffset < -hw + 28) { r.xOffset = -hw + 28; r.vx = Math.abs(r.vx) * 0.4; }
+      else if (r.xOffset > hw - 28) { r.xOffset = hw - 28; r.vx = -Math.abs(r.vx) * 0.4; }
+
+      r.tilt += (steer * 0.45 - r.tilt) * Math.min(1, dt * 10);
+
+      const baseMax = (r.isBot ? 338 * r.skill : 355) + (inPipe ? 35 : 0);
+      if (r.boostTimer > 0) {
+        r.boostTimer -= dt;
+        r.speed += (510 - r.speed) * Math.min(1, dt * 6);
+      } else {
+        r.speed += (baseMax - r.speed) * Math.min(1, dt * 2.2);
+      }
+
+      const prevZ = r.z;
+      r.prevZ = prevZ;
+      r.z += r.speed * dt;
+
+      track.pads.forEach(p => {
+        if (prevZ <= p.z && r.z >= p.z && Math.abs(r.xOffset - p.x) < p.w * 0.65) {
+          if (p.type === 'boost') {
+            r.boostTimer = 1.15;
+            if (r.isMe) playTone(680, 0.16, 'sawtooth', 0.05);
+          } else if (p.type === 'jump') {
+            r.vy = 250; r.boostTimer = 2.0;
+            if (r.isMe) playTone(440, 0.35, 'triangle', 0.08);
+          } else if (p.type === 'bump') {
+            r.speed *= 0.72; r.vy = 75;
+            if (r.isMe) playTone(180, 0.15, 'square', 0.05);
+          }
+        }
+      });
+
+      if (inJump) {
+        r.vy -= 175 * dt;
+        r.y += r.vy * dt;
+        if (r.y < 10 && r.z < track.jump[1] - 200) { r.y = 10; r.vy = 40; }
+      } else {
+        r.vy -= 520 * dt;
+        r.y += r.vy * dt;
+        const pipeH = inPipe ? Math.pow(r.xOffset / hw, 2) * 85 : 0;
+        if (r.y < pipeH) { r.y = pipeH; r.vy = 0; }
+        if (r.y < 0) { r.y = 0; r.vy = 0; }
+      }
+
+      if (r.z >= track.len && !r.finished) {
+        r.finished = true;
+        r.finishTime = elapsed;
+        r.boostTimer = 0;
+      }
+    });
+  }
+
+  /* ============================================================
+     6. renderer (pseudo-3D canvas)
+  ============================================================ */
+  function renderWorld(track, racers, camPos, opts) {
+    opts = opts || {};
+    const camX = camPos.x, camY = camPos.y, camZ = camPos.z;
+    const fov = Math.min(W, H) * (opts.fovScale || 0.62);
+    const horizonY = H * 0.34;
+
+    const project = (wx, wy, wz) => {
+      const dz = wz - camZ;
+      if (dz <= 8) return null;
+      const scale = fov / dz;
+      return { x: W * 0.5 + (wx - camX) * scale, y: horizonY - (wy - camY) * scale, scale };
+    };
+
+    const leaderZ = racers.reduce((m, r) => Math.max(m, r.z), 0);
+    const inJumpView = leaderZ >= track.jump[0] - 200 && leaderZ <= track.jump[1] + 200;
+
+    // sky
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    if (inJumpView) {
+      sky.addColorStop(0, '#14306b'); sky.addColorStop(0.55, '#3b82f6'); sky.addColorStop(1, '#bae6fd');
+    } else {
+      sky.addColorStop(0, '#5ec2ff'); sky.addColorStop(0.45, '#b6e7ff'); sky.addColorStop(1, '#f0f9ff');
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // distant mountains
+    ctx.fillStyle = inJumpView ? 'rgba(191,219,254,.22)' : 'rgba(255,255,255,.55)';
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY + 10);
+    for (let x = 0; x <= W + 60; x += 60) {
+      const mh = 26 + Math.sin(x * 0.015 + camX * 0.002) * 20;
+      ctx.lineTo(x, horizonY - mh);
+    }
+    ctx.lineTo(W, horizonY + 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // city skyline over the jump gap
+    if (buildingsVisible(track, camZ)) {
+      track.buildings
+        .filter(b => b.z > camZ + 30 && b.z < camZ + 2400)
+        .sort((a, b) => b.z - a.z)
+        .forEach(b => {
+          const bx = curveX(track, b.z) + b.x;
+          const by = slopeY(b.z) - 240;
+          const pBot = project(bx, by, b.z);
+          const pTop = project(bx, by + b.h, b.z);
+          if (!pBot || !pTop) return;
+          const wPx = b.w * pBot.scale;
+          const hPx = pBot.y - pTop.y;
+          ctx.fillStyle = b.color;
+          ctx.fillRect(pTop.x - wPx / 2, pTop.y, wPx, hPx);
+          ctx.fillStyle = 'rgba(253,224,71,.5)';
+          for (let rr = 0; rr < 5; rr++) {
+            for (let cc = 0; cc < 3; cc++) {
+              if ((rr + cc + Math.floor(b.z)) % 2 === 0) {
+                ctx.fillRect(pTop.x - wPx * 0.35 + cc * (wPx * 0.26), pTop.y + hPx * 0.1 + rr * (hPx * 0.16), wPx * 0.15, hPx * 0.08);
+              }
+            }
+          }
+        });
+    }
+
+    // track surface
+    const SEG = 55;
+    const startSeg = Math.max(-1000, Math.floor((camZ + 20) / SEG) * SEG);
+    const endSeg = Math.min(track.len + 260, startSeg + 2800);
+
+    for (let z = endSeg; z >= startSeg; z -= SEG) {
+      const z1 = z, z2 = z + SEG;
+      const isCityGap = z1 > track.jump[0] + 120 && z2 < track.jump[1] - 80;
+      if (isCityGap) continue;
+
+      const cx1 = curveX(track, z1), cx2 = curveX(track, z2);
+      const hw1 = halfWidth(track, z1), hw2 = halfWidth(track, z2);
+      const y1 = slopeY(z1), y2 = slopeY(z2);
+
+      const p1L = project(cx1 - hw1, y1, z1), p1R = project(cx1 + hw1, y1, z1);
+      const p2L = project(cx2 - hw2, y2, z2), p2R = project(cx2 + hw2, y2, z2);
+      if (!p1L || !p1R || !p2L || !p2R) continue;
+
+      const isPipe = z1 >= track.pipe[0] && z1 <= track.pipe[1];
+      const alt = Math.floor(z1 / SEG) % 2 === 0;
+
+      ctx.fillStyle = isPipe
+        ? (alt ? '#bae6fd' : '#a5f3fc')
+        : (alt ? '#f8fafc' : '#e2f1ff');
+      ctx.beginPath();
+      ctx.moveTo(p1L.x, p1L.y); ctx.lineTo(p1R.x, p1R.y);
+      ctx.lineTo(p2R.x, p2R.y); ctx.lineTo(p2L.x, p2L.y);
+      ctx.closePath(); ctx.fill();
+
+      if (isPipe) {
+        const wallH = 95;
+        const p1LW = project(cx1 - hw1 - 25, y1 + wallH, z1), p2LW = project(cx2 - hw2 - 25, y2 + wallH, z2);
+        const p1RW = project(cx1 + hw1 + 25, y1 + wallH, z1), p2RW = project(cx2 + hw2 + 25, y2 + wallH, z2);
+        if (p1LW && p2LW && p1RW && p2RW) {
+          ctx.fillStyle = alt ? 'rgba(56,189,248,.55)' : 'rgba(125,211,252,.65)';
+          ctx.beginPath();
+          ctx.moveTo(p1L.x, p1L.y); ctx.lineTo(p1LW.x, p1LW.y);
+          ctx.lineTo(p2LW.x, p2LW.y); ctx.lineTo(p2L.x, p2L.y);
+          ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(p1R.x, p1R.y); ctx.lineTo(p1RW.x, p1RW.y);
+          ctx.lineTo(p2RW.x, p2RW.y); ctx.lineTo(p2R.x, p2R.y);
+          ctx.closePath(); ctx.fill();
+        }
+      } else {
+        ctx.strokeStyle = '#93c5fd';
+        ctx.lineWidth = Math.max(1, p1L.scale * 8);
+        ctx.beginPath();
+        ctx.moveTo(p1L.x, p1L.y); ctx.lineTo(p2L.x, p2L.y);
+        ctx.moveTo(p1R.x, p1R.y); ctx.lineTo(p2R.x, p2R.y);
+        ctx.stroke();
+      }
+    }
+
+    // pads
+    track.pads
+      .filter(p => p.z > camZ + 15 && p.z < camZ + 2800)
+      .sort((a, b) => b.z - a.z)
+      .forEach(pad => {
+        const cx = curveX(track, pad.z) + pad.x;
+        const y = slopeY(pad.z);
+        if (pad.type === 'boost') {
+          const p1 = project(cx - pad.w * 0.5, y + 1, pad.z);
+          const p2 = project(cx + pad.w * 0.5, y + 1, pad.z);
+          const p3 = project(cx + pad.w * 0.5, y + 1, pad.z + 90);
+          const p4 = project(cx - pad.w * 0.5, y + 1, pad.z + 90);
+          if (!p1 || !p2 || !p3 || !p4) return;
+          ctx.fillStyle = 'rgba(37,99,235,.72)';
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+          ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+          ctx.closePath(); ctx.fill();
+        } else if (pad.type === 'jump') {
+          const p1 = project(cx - pad.w * 0.5, y, pad.z - 60);
+          const p2 = project(cx + pad.w * 0.5, y, pad.z - 60);
+          const p3 = project(cx + pad.w * 0.5, y + 55, pad.z + 110);
+          const p4 = project(cx - pad.w * 0.5, y + 55, pad.z + 110);
+          if (!p1 || !p2 || !p3 || !p4) return;
+          ctx.fillStyle = '#fb923c';
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+          ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        } else if (pad.type === 'bump') {
+          const p = project(cx, y + 12, pad.z);
+          if (!p) return;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(4, p.scale * 22), 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+    // finish arch
+    if (track.len > camZ + 20 && track.len < camZ + 2800) {
+      const fx = curveX(track, track.len);
+      const fy = slopeY(track.len);
+      const hw = halfWidth(track, track.len);
+      const pLBot = project(fx - hw, fy, track.len), pRBot = project(fx + hw, fy, track.len);
+      const pLTop = project(fx - hw, fy + 165, track.len), pRTop = project(fx + hw, fy + 165, track.len);
+      const pLB = project(fx - hw, fy + 115, track.len), pRB = project(fx + hw, fy + 115, track.len);
+      if (pLBot && pRBot && pLTop && pRTop && pLB && pRB) {
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = Math.max(4, pLBot.scale * 22);
+        ctx.beginPath();
+        ctx.moveTo(pLBot.x, pLBot.y); ctx.lineTo(pLTop.x, pLTop.y);
+        ctx.moveTo(pRBot.x, pRBot.y); ctx.lineTo(pRTop.x, pRTop.y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(pLTop.x, pLTop.y); ctx.lineTo(pRTop.x, pRTop.y);
+        ctx.lineTo(pRB.x, pRB.y); ctx.lineTo(pLB.x, pLB.y);
+        ctx.closePath(); ctx.fill();
+
+        const midX = (pLTop.x + pRTop.x) / 2;
+        const midY = (pLTop.y + pLB.y) / 2 + 5;
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 ' + Math.max(12, Math.round(pLTop.scale * 44)) + 'px Pretendard, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('FINISH', midX, midY);
+      }
+    }
+
+    // racers, far to near
+    const drawList = [...racers].sort((a, b) => b.z - a.z);
+    drawList.forEach(r => {
+      if (r.z < camZ + 20) return;
+
+      if (r.trail.length > 2) {
+        ctx.strokeStyle = r.boostTimer > 0 ? 'rgba(56,189,248,.7)' : 'rgba(147,197,253,.4)';
+        ctx.lineWidth = r.boostTimer > 0 ? 12 : 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        let started = false;
+        r.trail.forEach(pt => {
+          const pp = project(pt.x, pt.y, pt.z);
+          if (pp) {
+            if (!started) { ctx.moveTo(pp.x, pp.y); started = true; }
+            else ctx.lineTo(pp.x, pp.y);
+          }
+        });
+        ctx.stroke();
+      }
+
+      const wx = curveX(track, r.z) + r.xOffset;
+      const wy = slopeY(r.z) + r.y;
+      const pr = project(wx, wy, r.z);
+      if (pr) drawPenguin(r, pr, r.boostTimer > 0, opts);
+    });
+
+    // snow
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    snow.forEach(sp => {
+      sp.y += sp.vy; sp.x += sp.vx;
+      if (sp.y > H) { sp.y = -5; sp.x = Math.random() * W; }
+      if (sp.x < 0) sp.x = W;
+      if (sp.x > W) sp.x = 0;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  function buildingsVisible(track, camZ) {
+    return track.jump[0] < camZ + 2400 && track.jump[1] + 600 > camZ;
+  }
+
+  function drawPenguin(r, p, boosting, opts) {
+    const s = Math.max(0.18, p.scale * 34);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(r.tilt);
+
+    ctx.fillStyle = 'rgba(15,41,66,.22)';
+    ctx.beginPath(); ctx.ellipse(0, s * 0.38, s * 0.72, s * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (boosting) {
+      ctx.fillStyle = 'rgba(56,189,248,.45)';
+      ctx.beginPath(); ctx.ellipse(0, s * 0.2, s * 0.95, s * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = r.tube.main;
+    ctx.beginPath(); ctx.ellipse(0, s * 0.14, s * 0.68, s * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = r.tube.light;
+    ctx.lineWidth = Math.max(1.5, s * 0.08);
+    ctx.beginPath(); ctx.ellipse(0, s * 0.1, s * 0.52, s * 0.2, 0, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+
+    ctx.fillStyle = r.tube.dark;
+    ctx.beginPath(); ctx.ellipse(0, s * 0.06, s * 0.32, s * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.ellipse(0, -s * 0.22, s * 0.28, s * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.ellipse(0, -s * 0.18, s * 0.16, s * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(0, -s * 0.56, s * 0.23, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = r.tube.hat;
+    ctx.beginPath(); ctx.arc(0, -s * 0.63, s * 0.22, Math.PI, 0); ctx.fill();
+
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(0, -s * 0.88, s * 0.09, 0, Math.PI * 2); ctx.fill();
+
+    if (opts && opts.leaderId && opts.leaderId === r.id && s > 8) {
+      ctx.font = Math.round(s * 0.5) + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('👑', 0, -s * 1.12);
+    }
+
+    if (s > 10) {
+      ctx.rotate(-r.tilt);
+      ctx.font = '700 ' + Math.max(10, Math.round(s * 0.34)) + 'px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      const tagW = ctx.measureText(r.name).width + 12;
+      ctx.fillStyle = r.isMe ? 'rgba(255,107,43,.92)' : 'rgba(15,41,66,.72)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-tagW / 2, -s * 1.32, tagW, Math.max(15, s * 0.44), 6);
+      else ctx.rect(-tagW / 2, -s * 1.32, tagW, Math.max(15, s * 0.44));
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(r.name, 0, -s * 1.0);
+    }
+
+    ctx.restore();
+  }
+
+  /* ============================================================
+     7. audio (practice only)
+  ============================================================ */
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+  let muted = false;
+
+  function playTone(freq, dur, type, vol) {
+    if (muted || !AudioCtx) return;
+    try {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol == null ? 0.07 : vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  /* ============================================================
+     8. steering input
+  ============================================================ */
+  const IN = {
+    gyroOn: false, rawGamma: 0, zeroGamma: 0,
+    touch: 0, keyL: false, keyR: false, dragStart: null, dragVal: 0
+  };
+
+  function onOrient(e) {
+    if (typeof e.gamma === 'number') { IN.gyroOn = true; IN.rawGamma = e.gamma; }
+  }
+
+  async function initGyro() {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res === 'granted') window.addEventListener('deviceorientation', onOrient);
+      } catch (_) {}
+    } else if ('DeviceOrientationEvent' in window) {
+      window.addEventListener('deviceorientation', onOrient);
+    }
+  }
+
+  function inputSteer() {
+    let v = 0;
+    if (IN.gyroOn) v = clamp((IN.rawGamma - IN.zeroGamma) / 24, -1, 1);
+    if (IN.touch !== 0) v = IN.touch;
+    if (IN.dragStart !== null) v = IN.dragVal;
+    if (IN.keyL) v = -1;
+    if (IN.keyR) v = 1;
+    return clamp(v, -1, 1);
+  }
+
+  function bindPads() {
+    const bind = (el, val) => {
+      if (!el) return;
+      const down = e => { e.preventDefault(); IN.touch = val; };
+      const up = e => { e.preventDefault(); if (IN.touch === val) IN.touch = 0; };
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointerleave', up);
+      el.addEventListener('pointercancel', up);
+    };
+    bind($('leftPad'), -1);
+    bind($('rightPad'), 1);
+  }
+  bindPads();
+
+  canvas.addEventListener('pointerdown', e => { IN.dragStart = e.clientX; IN.dragVal = 0; });
+  canvas.addEventListener('pointermove', e => {
+    if (IN.dragStart === null) return;
+    IN.dragVal = clamp((e.clientX - IN.dragStart) / 70, -1, 1);
+  });
+  const endDrag = () => { IN.dragStart = null; IN.dragVal = 0; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') IN.keyL = true;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') IN.keyR = true;
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') IN.keyL = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') IN.keyR = false;
+  });
+
+  $('calBtn').addEventListener('click', () => {
+    IN.zeroGamma = IN.rawGamma;
+    showBanner('⚖️ 기울기 영점을 맞췄어요!', 1600);
+  });
+
+  /* ============================================================
+     9. screens / UI helpers
+  ============================================================ */
+  const SCREENS = ['homeScreen', 'hostScreen', 'hostHud', 'hostResult', 'joinScreen', 'waitScreen', 'hud', 'resultOverlay'];
+
+  function showScreen(id) {
+    SCREENS.forEach(s => {
+      const el = $(s);
+      if (!el) return;
+      el.classList.toggle('hidden', s !== id);
+    });
+  }
+  function hideScreens() { SCREENS.forEach(s => $(s).classList.add('hidden')); }
+
+  let bannerTimer = null;
+  function showBanner(msg, ms) {
+    const el = $('zoneBanner');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => el.classList.remove('show'), ms || 2200);
+  }
+
+  const countdownEl = $('countdownEl');
+  let countdownTimers = [];
+
+  function runCountdown(onGo) {
+    countdownTimers.forEach(t => clearTimeout(t));
+    countdownTimers = [];
+    let n = 3;
+    countdownEl.style.display = 'block';
+    countdownEl.textContent = '3';
+    playTone(520, 0.14);
+    const tick = () => {
+      n--;
+      if (n > 0) {
+        countdownEl.textContent = String(n);
+        playTone(520, 0.14);
+      } else if (n === 0) {
+        countdownEl.textContent = 'GO!';
+        playTone(880, 0.28, 'triangle', 0.1);
+      }
+    };
+    for (let i = 1; i <= 3; i++) countdownTimers.push(setTimeout(tick, i * 800));
+    countdownTimers.push(setTimeout(() => { countdownEl.style.display = 'none'; }, 3200));
+    countdownTimers.push(setTimeout(onGo, 2400));
+  }
+
+  function stopCountdown() {
+    countdownTimers.forEach(t => clearTimeout(t));
+    countdownTimers = [];
+    countdownEl.style.display = 'none';
+  }
+
+  function renderTubeGrid(container, current, onPick) {
+    container.innerHTML = '';
+    TUBES.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tube-btn' + (t.id === current ? ' active' : '');
+      btn.innerHTML = '<div class="tube-swatch" style="color:' + t.main + '"></div>';
+      btn.title = t.name;
+      btn.addEventListener('click', () => onPick(t.id));
+      container.appendChild(btn);
+    });
+  }
+
+  function chipHTML(name, tubeId, isMe) {
+    return '<span class="p-chip" style="' + (isMe ? 'border-color:#0284c7;background:#eaf7ff' : '') + '">' +
+      '<span class="dot" style="background:' + tubeOf(tubeId).main + '"></span>' + esc(name) + '</span>';
+  }
+
+  /* ============================================================
+     10. networking
+  ============================================================ */
+  const NET = {
+    client: null,
+    role: null,          // 'host' | 'player'
+    topicUp: '',
+    topicDown: '',
+    status: 'idle'
+  };
+
+  let mqttLoading = null;
+  function ensureMqtt() {
+    if (window.mqtt) return Promise.resolve();
+    if (!mqttLoading) {
+      mqttLoading = loadScript(MQTT_CDN).catch(() => loadScript(MQTT_CDN_ALT));
+    }
+    return mqttLoading;
+  }
+
+  let qrLoading = null;
+  function ensureQR() {
+    if (window.QRCode) return Promise.resolve();
+    if (!qrLoading) qrLoading = loadScript(QR_CDN);
+    return qrLoading;
+  }
+
+  function tryBroker(url) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let client;
+      try {
+        client = window.mqtt.connect(url, {
+          clientId: 'pgr_' + Math.random().toString(16).slice(2, 10),
+          clean: true,
+          connectTimeout: 9000,
+          reconnectPeriod: 3000,
+          keepalive: 30
+        });
+      } catch (e) { reject(e); return; }
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        try { client.end(true); } catch (_) {}
+        reject(new Error('timeout ' + url));
+      }, 10000);
+      client.on('connect', () => {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        resolve(client);
+      });
+      client.on('error', err => {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        try { client.end(true); } catch (_) {}
+        reject(err || new Error('mqtt error'));
+      });
+    });
+  }
+
+  async function openMqtt() {
+    await ensureMqtt();
+    let lastErr = null;
+    for (const url of BROKERS) {
+      try {
+        const c = await tryBroker(url);
+        return c;
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('no broker');
+  }
+
+  function setStatus(s) {
+    NET.status = s;
+    const label = s === 'online' ? '🟢 실시간 연결됨' : (s === 'retry' ? '🟡 재연결 중' : '🟡 연결 중');
+    ['connBadgeHost', 'connBadgeHost2', 'connBadgeWait'].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = label;
+      el.classList.toggle('ok', s === 'online');
+      el.classList.toggle('bad', s !== 'online');
+    });
+  }
+
+  function attachClient(client, onMsg) {
+    client.on('message', (topic, payload) => {
+      let obj;
+      try { obj = JSON.parse(payload.toString()); } catch (_) { return; }
+      if (!obj || typeof obj !== 'object' || !obj.t) return;
+      onMsg(obj);
+    });
+    client.on('connect', () => setStatus('online'));
+    client.on('reconnect', () => setStatus('retry'));
+    client.on('offline', () => setStatus('retry'));
+    client.on('close', () => setStatus('retry'));
+    client.on('error', () => setStatus('retry'));
+  }
+
+  function publish(obj) {
+    if (!NET.client) return;
+    const topic = NET.role === 'host' ? NET.topicDown : NET.topicUp;
+    try { NET.client.publish(topic, JSON.stringify(obj), { qos: 0 }); } catch (_) {}
+  }
+
+  function subscribe(topic) {
+    return new Promise(res => {
+      if (!NET.client) { res(false); return; }
+      NET.client.subscribe(topic, { qos: 0 }, err => res(!err));
+    });
+  }
+
+  /* ============================================================
+     11. boot / routing
+  ============================================================ */
+  const params = new URLSearchParams(location.search);
+  const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  const isHostParam = params.get('host') === '1';
+
+  let savedNick = localStorage.getItem('pr_nick') || '';
+  let savedTube = localStorage.getItem('pr_tube') || 'blue';
+  let savedCourse = localStorage.getItem('pr_len') || 'short';
+
+  $('homeCodeInput').addEventListener('input', e => {
+    e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  });
+
+  $('hostOpenBtn').addEventListener('click', () => {
+    const code = makeCode();
+    history.replaceState(null, '', '?room=' + code + '&host=1');
+    startHost(code);
+  });
+
+  $('joinByCodeBtn').addEventListener('click', () => {
+    const code = $('homeCodeInput').value.trim().toUpperCase();
+    if (code.length !== 4) {
+      $('homeCodeInput').focus();
+      return;
+    }
+    history.replaceState(null, '', '?room=' + code);
+    openJoinScreen(code);
+  });
+  $('homeCodeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinByCodeBtn').click(); });
+
+  $('practiceBtn').addEventListener('click', () => {
+    const name = savedNick || '나';
+    startPractice(name, savedTube);
+  });
+
+  function openJoinScreen(code) {
+    APP.mode = 'player';
+    APP.phase = 'lobby';
+    APP.room = code;
+    $('joinRoomLabel').textContent = code;
+    $('joinErr').textContent = '';
+    $('nickInput').value = savedNick || '';
+    renderJoinTubes();
+    showScreen('joinScreen');
+  }
+
+  // (renderTubeGrid re-render needs a stable picker)
+  function renderJoinTubes() {
+    renderTubeGrid($('tubeGrid'), savedTube, id => {
+      savedTube = id;
+      localStorage.setItem('pr_tube', id);
+      renderJoinTubes();
+    });
+  }
+
+  $('joinBtn').addEventListener('click', () => {
+    const name = cleanName($('nickInput').value);
+    if (!name) { $('nickInput').focus(); return; }
+    savedNick = name;
+    localStorage.setItem('pr_nick', name);
+    initGyro();
+    joinRoom(APP.room, name, savedTube);
+  });
+
+  $('nickInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinBtn').click(); });
+
+  /* ============================================================
+     12. PRACTICE (offline, 7 bots)
+  ============================================================ */
+  const PR = { raceStart: 0, me: null, lastT: 0, bestWins: parseInt(localStorage.getItem('pr_wins') || '0', 10) };
+
+  function startPractice(name, tube) {
+    stopCountdown();
+    APP.mode = 'practice';
+    APP.phase = 'countdown';
+    APP.course = savedCourse;
+    APP.track = makeTrack(savedCourse);
+    APP.racers = buildRacers([{ id: 'me', name, tube, isMe: true }], true, 7);
+    PR.me = APP.racers[0];
+    PR.me.isMe = true;
+    IN.gyroOn = false; IN.zeroGamma = 0;
+    hideScreens();
+    resetHud();
+    $('hudTotal').textContent = String(APP.racers.length);
+    $('hud').classList.remove('hidden');
+    SC.fovScale = 0.62;
+    runCountdown(() => {
+      APP.phase = 'racing';
+      PR.raceStart = nowMs();
+      PR.lastT = 0;
+    });
+  }
+
+  function resetHud() {
+    $('hudRank').textContent = '1';
+    $('hudPct').textContent = '0%';
+    $('hudProgress').style.width = '0%';
+    $('hudSpeed').textContent = '0';
+    $('hudZone').textContent = '❄️ 눈 슬로프';
+    $('miniBoard').innerHTML = '';
+  }
+
+  /* ============================================================
+     13. HOST
+  ============================================================ */
+  const HOST = {
+    code: '',
+    players: new Map(),    // id -> {id,name,tube,seen}
+    raceStart: 0,
+    elapsed: 0,
+    lastPub: 0,
+    camZ: null, camX: null, camY: null,
+    lastDom: 0,
+    timers: []
+  };
+
+  function startHost(code) {
+    stopCountdown();
+    APP.mode = 'host';
+    APP.room = code;
+    HOST.code = code;
+    HOST.players = new Map();
+    HOST.camZ = HOST.camX = HOST.camY = null;
+    APP.phase = 'lobby';
+    APP.course = savedCourse;
+
+    NET.role = 'host';
+    NET.topicUp = TOPIC_BASE + '/' + code + '/up';
+    NET.topicDown = TOPIC_BASE + '/' + code + '/down';
+
+    $('hostRoomCode').textContent = code;
+    const joinUrl = location.origin + location.pathname + '?room=' + code;
+    $('hostJoinUrl').textContent = joinUrl;
+
+    showScreen('hostScreen');
+    $('playerCount').textContent = '0';
+    $('aiNote').textContent = APP.fillAI ? '🤖 빈자리는 AI 펭귄이 채워요' : '🙅 AI 없이 접속한 사람끼리만 달려요';
+    renderPlayerList();
+    renderHostCoursePills();
+    setStatus('connecting');
+    buildQR(joinUrl);
+
+    connectHost();
+  }
+
+  function renderHostCoursePills() {
+    document.querySelectorAll('#hostScreen .pill-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.len === savedCourse);
+    });
+  }
+
+  document.querySelectorAll('#hostScreen .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      savedCourse = btn.dataset.len;
+      localStorage.setItem('pr_len', savedCourse);
+      APP.course = savedCourse;
+      renderHostCoursePills();
+    });
+  });
+
+  $('fillAiToggle').addEventListener('change', e => {
+    APP.fillAI = e.target.checked;
+    $('aiNote').textContent = APP.fillAI ? '🤖 빈자리는 AI 펭귄이 채워요' : '🙅 AI 없이 접속한 사람끼리만 달려요';
+  });
+
+  function buildQR(url) {
+    ensureQR().then(() => {
+      const box = $('qrBox');
+      box.innerHTML = '';
+      try {
+        new window.QRCode(box, {
+          text: url, width: 196, height: 196,
+          colorDark: '#0f2942', colorLight: '#ffffff',
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        box.innerHTML = '<div style="width:196px;height:196px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#55708a;text-align:center;padding:14px">QR을 그리지 못했어요.<br>아래 링크를 공유해 주세요.</div>';
+      }
+    }).catch(() => {
+      $('qrBox').innerHTML = '<div style="width:196px;height:196px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#55708a;text-align:center;padding:14px">QR을 불러오지 못했어요.<br>아래 링크를 공유해 주세요.</div>';
+    });
+  }
+
+  function copyText(text, btn) {
+    const done = () => {
+      const old = btn.textContent;
+      btn.textContent = '✅ 복사됨!';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  $('copyLinkBtn').addEventListener('click', e => copyText(location.origin + location.pathname + '?room=' + HOST.code, e.currentTarget));
+  $('copyCodeBtn').addEventListener('click', e => copyText(HOST.code, e.currentTarget));
+
+  async function connectHost() {
+    try {
+      const client = await openMqtt();
+      NET.client = client;
+      attachClient(client, onHostMsg);
+      await subscribe(NET.topicUp);
+      setStatus('online');
+      publishLobby();
+      if (HOST.timers.length) HOST.timers.forEach(t => clearInterval(t));
+      HOST.timers = [];
+      HOST.timers.push(setInterval(() => {
+        prunePlayers();
+        if (APP.phase === 'lobby') publishLobby();
+      }, 2000));
+    } catch (e) {
+      setStatus('retry');
+      $('aiNote').textContent = '⚠️ 실시간 연결에 실패했어요. 새로고침하거나 연습 모드로 진행해 주세요.';
+      setTimeout(() => { if (NET.status !== 'online' && APP.mode === 'host') connectHost(); }, 6000);
+    }
+  }
+
+  function publishLobby() {
+    publish({
+      t: 'lobby',
+      ph: APP.phase,
+      p: [...HOST.players.values()].map(p => [p.id, p.name, p.tube])
+    });
+  }
+
+  function onHostMsg(m) {
+    if (m.t === 'join' || m.t === 'p') {
+      const id = String(m.i || '').slice(0, 24);
+      if (!id) return;
+      const prev = HOST.players.get(id);
+      const name = cleanName(m.n);
+      const tube = TUBES.some(t => t.id === m.c) ? m.c : 'blue';
+      if (!prev || prev.name !== name || prev.tube !== tube) {
+        HOST.players.set(id, { id, name, tube, seen: Date.now() });
+        renderPlayerList();
+        publishLobby();
+      } else {
+        prev.seen = Date.now();
+      }
+    } else if (m.t === 's') {
+      const id = String(m.i || '');
+      const r = APP.racers.find(x => x.id === id);
+      if (r) {
+        r.steerInput = clamp(Number(m.v) || 0, -1, 1);
+        r.lastSteerAt = nowMs();
+      }
+      const p = HOST.players.get(id);
+      if (p) p.seen = Date.now();
+    } else if (m.t === 'leave') {
+      const id = String(m.i || '');
+      if (HOST.players.delete(id)) {
+        renderPlayerList();
+        publishLobby();
+      }
+    }
+  }
+
+  function prunePlayers() {
+    const now = Date.now();
+    let changed = false;
+    if (APP.phase !== 'racing' && APP.phase !== 'countdown') {
+      HOST.players.forEach((p, id) => {
+        if (now - p.seen > 14000) { HOST.players.delete(id); changed = true; }
+      });
+    }
+    if (changed) renderPlayerList();
+  }
+
+  function renderPlayerList() {
+    const el = $('playerList');
+    const list = [...HOST.players.values()];
+    $('playerCount').textContent = String(list.length);
+    if (!list.length) {
+      el.innerHTML = '<div class="p-empty">아직 아무도 없어요.<br>학생들이 QR을 찍고 입장하면 여기에 이름이 떠요.</div>';
+      return;
+    }
+    el.innerHTML = list.map(p => chipHTML(p.name, p.tube, false)).join('');
+  }
+
+  $('hostStartBtn').addEventListener('click', () => {
+    if (APP.phase === 'racing' || APP.phase === 'countdown') return;
+    hostStartRace();
+  });
+
+  function hostStartRace() {
+    if (!APP.track || APP.track.kind !== APP.course) APP.track = makeTrack(APP.course);
+    APP.track = makeTrack(APP.course);
+
+    const humans = [...HOST.players.values()].map(p => ({ id: p.id, name: p.name, tube: p.tube }));
+    if (!humans.length && !APP.fillAI) {
+      showBanner('⚠️ 접속자가 없어요. AI 펭귄을 켜거나 학생을 기다려 주세요.', 2600);
+      return;
+    }
+    const botCount = APP.fillAI ? Math.max(0, MAX_RACERS - humans.length) : 0;
+    APP.racers = buildRacers(humans, botCount > 0, botCount);
+
+    APP.phase = 'countdown';
+    HOST.raceStart = 0;
+    HOST.camZ = HOST.camX = HOST.camY = null;
+
+    publish({
+      t: 'start',
+      len: APP.course,
+      r: APP.racers.map(r => [r.id, r.name, r.tubeId])
+    });
+
+    showScreen('hostHud');
+    $('hostRacersLbl').textContent = '참가 ' + APP.racers.length + '명';
+    $('hostTimer').textContent = '0.0';
+    $('hostBoard').innerHTML = '';
+    SC.fovScale = 0.72;
+
+    runCountdown(() => {
+      APP.phase = 'racing';
+      HOST.raceStart = nowMs();
+      HOST.elapsed = 0;
+    });
+  }
+
+  function hostCamera(dt) {
+    let leadZ = 0, lead = null;
+    APP.racers.forEach(r => { if (r.z > leadZ) { leadZ = r.z; lead = r; } });
+    leadZ = Math.min(leadZ, APP.track.len);
+    if (!lead) lead = APP.racers[0];
+
+    const targetZ = leadZ - 560;
+    const tx = curveX(APP.track, leadZ) + (lead ? lead.xOffset * 0.35 : 0);
+    const ty = slopeY(leadZ) + (lead ? lead.y : 0) + 250;
+
+    const k = 1 - Math.exp(-dt * 6);
+    if (HOST.camZ === null) { HOST.camZ = targetZ; HOST.camX = tx; HOST.camY = ty; }
+    HOST.camZ += (targetZ - HOST.camZ) * k;
+    HOST.camX += (tx - HOST.camX) * k;
+    HOST.camY += (ty - HOST.camY) * k;
+
+    return { x: HOST.camX, y: HOST.camY, z: HOST.camZ };
+  }
+
+  function hostTickRace(dt) {
+    HOST.elapsed = (nowMs() - HOST.raceStart) / 1000;
+    const track = APP.track;
+
+    // trailing skate trails are rebuilt here so the broadcast looks alive
+    stepRace(track, APP.racers, dt, HOST.elapsed, null);
+
+    APP.racers.forEach(r => {
+      r.trail.push({ z: r.z, x: curveX(track, r.z) + r.xOffset, y: slopeY(r.z) + r.y });
+      if (r.trail.length > 14) r.trail.shift();
+    });
+
+    const sorted = rankList(APP.racers);
+    sorted.forEach((r, i) => { r.rank = i + 1; });
+
+    // let finishers know
+    APP.racers.forEach(r => {
+      if (r.finished && !r.doneSent) {
+        r.doneSent = true;
+        if (!r.isBot) publish({ t: 'done', i: r.id, r: r.rank, tm: +r.finishTime.toFixed(2) });
+      }
+    });
+
+    // broadcast at ~10Hz
+    const t = nowMs();
+    if (!HOST.lastPub || t - HOST.lastPub > 100) {
+      HOST.lastPub = t;
+      publish({
+        t: 'state',
+        e: +HOST.elapsed.toFixed(1),
+        s: APP.racers.map(r => [
+          r.id,
+          Math.round(r.z),
+          Math.round(r.xOffset),
+          Math.round(r.y),
+          r.boostTimer > 0 ? 1 : 0,
+          r.rank,
+          r.finished ? 1 : 0
+        ])
+      });
+    }
+
+    // HUD dom at 6Hz
+    if (t - HOST.lastDom > 160) {
+      HOST.lastDom = t;
+      $('hostTimer').textContent = HOST.elapsed.toFixed(1);
+      const maxRows = 14;
+      $('hostBoard').innerHTML = sorted.slice(0, maxRows).map(r => {
+        const pct = Math.min(100, Math.round(r.z / track.len * 100));
+        return '<div class="hb-row' + (r.finished ? ' finished' : '') + '">' +
+          '<span class="hb-rank">' + r.rank + '</span>' +
+          '<span class="hb-dot" style="background:' + r.tube.main + '"></span>' +
+          '<span class="hb-name">' + esc(r.name) + '</span>' +
+          '<span class="hb-pct">' + (r.finished ? '🏁' : pct + '%') + '</span>' +
+          '</div>' +
+          '<div class="hb-bar"><i style="width:' + pct + '%"></i></div>';
+      }).join('') + (sorted.length > maxRows ? '<div class="hb-row"><span class="hb-name" style="opacity:.7">외 ' + (sorted.length - maxRows) + '명</span></div>' : '');
+    }
+
+    // end conditions
+    const timeCap = track.kind === 'long' ? 110 : 85;
+    const everyone = APP.racers.every(r => r.finished);
+    if (everyone || HOST.elapsed > timeCap) {
+      endHostRace(sorted);
+    }
+  }
+
+  function endHostRace(sorted) {
+    if (APP.phase !== 'racing') return;
+    APP.phase = 'result';
+
+    const track = APP.track;
+    sorted.forEach(r => {
+      if (!r.finished) {
+        r.finished = true;
+        const rem = Math.max(10, track.len - r.z);
+        r.finishTime = HOST.elapsed + rem / Math.max(180, r.speed);
+      }
+    });
+    const finalList = rankList(APP.racers);
+    finalList.forEach((r, i) => { r.rank = i + 1; });
+
+    const results = finalList.map(r => [r.rank, r.name, r.tubeId, +r.finishTime.toFixed(2), r.isBot ? 1 : 0, r.id]);
+    publish({ t: 'finish', res: results });
+
+    const humans = finalList.filter(r => !r.isBot);
+    const winner = finalList[0];
+    $('hostResultHead').textContent = winner.name + ' 펭귄 우승! 🏆';
+    $('hostResultSub').textContent =
+      (humans.length ? '참가 ' + humans.length + '명 · ' : '') +
+      '완주 1위 ' + fmtTime(winner.finishTime) + ' · ' + (track.kind === 'long' ? '표준 코스' : '빠른 코스');
+
+    renderPodium($('hostPodium'), finalList.map(r => ({ name: r.name, tubeId: r.tubeId, time: r.finishTime, id: r.id })), null);
+    $('hostResultList').innerHTML = finalList.map(r => resultRowHTML(r.rank, r.name, r.tubeId, r.finishTime, false, false)).join('');
+
+    showScreen('hostResult');
+  }
+
+  $('hostAgainBtn').addEventListener('click', () => {
+    APP.phase = 'lobby';
+    APP.racers = [];
+    HOST.lastPub = 0;
+    HOST.camZ = HOST.camX = HOST.camY = null;
+    publishLobby();
+    showScreen('hostScreen');
+    renderPlayerList();
+  });
+
+  /* ============================================================
+     14. PLAYER
+  ============================================================ */
+  const PL = {
+    id: '',
+    name: '',
+    tube: 'blue',
+    joined: false,
+    raceStart: 0,
+    elapsed: 0,
+    lastSteer: 0,
+    heart: null,
+    lastStateAt: 0,
+    lastStateE: 0,
+    myRank: 1,
+    results: null,
+    finished: false
+  };
+
+  function myClientId() {
+    let id = sessionStorage.getItem('pr_pid');
+    if (!id) {
+      id = 'p' + Math.random().toString(36).slice(2, 10);
+      sessionStorage.setItem('pr_pid', id);
+    }
+    return id;
+  }
+
+  async function joinRoom(code, name, tube) {
+    PL.id = myClientId();
+    PL.name = name;
+    PL.tube = tube;
+    PL.joined = false;
+    PL.finished = false;
+    PL.results = null;
+    APP.mode = 'player';
+    APP.room = code;
+
+    NET.role = 'player';
+    NET.topicUp = TOPIC_BASE + '/' + code + '/up';
+    NET.topicDown = TOPIC_BASE + '/' + code + '/down';
+
+    $('joinBtn').disabled = true;
+    $('joinBtn').textContent = '연결 중...';
+    $('joinErr').textContent = '';
+
+    try {
+      if (!NET.client || !NET.client.connected) {
+        const client = await openMqtt();
+        NET.client = client;
+        attachClient(client, onPlayerMsg);
+        await subscribe(NET.topicDown);
+      }
+      setStatus('online');
+      publish({ t: 'join', i: PL.id, n: PL.name, c: PL.tube });
+      PL.joined = true;
+      $('waitMeChip').innerHTML = '<span class="dot" style="background:' + tubeOf(PL.tube).main + '"></span>' + esc(PL.name) + ' <span style="font-weight:600;font-size:12px;color:#55708a">(나)</span>';
+      $('waitRoomLabel').textContent = code;
+      $('waitCount').textContent = '1';
+      $('waitList').innerHTML = chipHTML(PL.name, PL.tube, true);
+      $('waitHead').textContent = '입장 완료!';
+      $('waitSub').textContent = '호스트가 시작을 누르면 출발해요!';
+      showScreen('waitScreen');
+
+      clearInterval(PL.heart);
+      PL.heart = setInterval(() => {
+        if (NET.client && NET.client.connected && PL.joined) {
+          publish({ t: 'p', i: PL.id, n: PL.name, c: PL.tube });
+        }
+      }, 3000);
+
+      clearInterval(PL.steerTim);
+      PL.steerTim = setInterval(() => {
+        if (APP.phase === 'racing' && PL.joined) {
+          publish({ t: 's', i: PL.id, v: +inputSteer().toFixed(2) });
+        }
+      }, 90);
+    } catch (e) {
+      $('joinErr').textContent = '실시간 연결에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      setStatus('retry');
+    } finally {
+      $('joinBtn').disabled = false;
+      $('joinBtn').textContent = '🎮 입장하기';
+    }
+  }
+
+  function onPlayerMsg(m) {
+    switch (m.t) {
+      case 'lobby': {
+        const list = Array.isArray(m.p) ? m.p : [];
+        const mine = list.find(p => p[0] === PL.id);
+        if (!mine) return;   // host pruned me
+        updateWaitList(list);
+        if (APP.phase === 'racing' || APP.phase === 'countdown') return;
+        if (m.ph === 'lobby') {
+          $('waitHead').textContent = '입장 완료!';
+          $('waitSub').textContent = '호스트가 시작을 누르면 출발해요!';
+          if (APP.phase !== 'lobby' || $('waitScreen').classList.contains('hidden')) {
+            APP.phase = 'lobby';
+            PL.finished = false;
+            $('hud').classList.add('hidden');
+            showScreen('waitScreen');
+          }
+        } else if (m.ph === 'racing' || m.ph === 'result') {
+          if (APP.phase === 'result') return;   // stay on my result screen
+          $('waitHead').textContent = '레이스 진행 중!';
+          $('waitSub').textContent = '지금은 다른 친구들이 달리고 있어요. 이번 판이 끝나면 다음 레이스에 함께할 수 있어요.';
+          APP.phase = 'lobby';
+          showScreen('waitScreen');
+        }
+        break;
+      }
+      case 'start': {
+        startPlayerRace(m);
+        break;
+      }
+      case 'state': {
+        applyState(m);
+        break;
+      }
+      case 'done': {
+        if (m.i === PL.id) playerFinish(m.r, m.tm);
+        break;
+      }
+      case 'finish': {
+        PL.results = Array.isArray(m.res) ? m.res : [];
+        if (!PL.finished) {
+          const mine = PL.results.find(r => r[5] === PL.id);
+          if (mine && APP.phase !== 'lobby') playerFinish(mine[0], mine[3]);
+        } else {
+          renderPlayerResults();
+        }
+        break;
+      }
+    }
+  }
+
+  function updateWaitList(list) {
+    $('waitCount').textContent = String(list.length);
+    $('waitList').innerHTML = list.map(p => chipHTML(p[1], p[2], p[0] === PL.id)).join('');
+  }
+
+  function startPlayerRace(m) {
+    stopCountdown();
+    APP.phase = 'countdown';
+    APP.course = m.len === 'long' ? 'long' : 'short';
+    APP.track = makeTrack(APP.course);
+    PL.finished = false;
+    PL.results = null;
+
+    const list = Array.isArray(m.r) ? m.r : [];
+    APP.racers = list.map((it, idx) => {
+      const r = mkRacer({ id: it[0], name: it[1], tube: it[2], isMe: it[0] === PL.id }, idx);
+      r.z = -Math.floor(idx / 5) * 80;
+      r.xOffset = ((idx % 5) - 2) * 115;
+      r.target = { z: r.z, x: r.xOffset, y: 0 };
+      return r;
+    });
+
+    PL.myRacer = APP.racers.find(r => r.id === PL.id) || null;
+    PL.lastStateAt = 0;
+    PL.lastStateE = 0;
+
+    hideScreens();
+    resetHud();
+    $('hudTotal').textContent = String(APP.racers.length);
+    $('hud').classList.remove('hidden');
+    SC.fovScale = 0.62;
+    IN.zeroGamma = IN.rawGamma;
+
+    showBanner('🏁 ' + (APP.course === 'long' ? '표준 코스' : '빠른 코스') + ' · 준비하세요!', 1800);
+
+    runCountdown(() => {
+      APP.phase = 'racing';
+      PL.raceStart = nowMs();
+      PL.elapsed = 0;
+    });
+  }
+
+  function applyState(m) {
+    if (!Array.isArray(m.s)) return;
+    const t = nowMs();
+    PL.lastStateAt = t;
+    PL.lastStateE = m.e || 0;
+    m.s.forEach(entry => {
+      const id = entry[0];
+      const r = APP.racers.find(x => x.id === id);
+      if (!r) return;
+      if (!r.target) r.target = { z: r.z, x: r.xOffset, y: r.y };
+      r.target.z = entry[1];
+      r.target.x = entry[2];
+      r.target.y = entry[3];
+      r.boostTimer = entry[4] ? 0.6 : 0;
+      r.rank = entry[5];
+      if (entry[6] === 1 && !r.finished) {
+        r.finished = true;
+        r.finRank = r.rank;
+        r.finishTime = null;
+      }
+    });
+  }
+
+  function advanceInterp(dt) {
+    const k = 1 - Math.exp(-dt * 14);
+    APP.racers.forEach(r => {
+      if (!r.target) return;
+      const prevZ = r.z;
+      r.z += (r.target.z - r.z) * k;
+      r.xOffset += (r.target.x - r.xOffset) * k;
+      r.y += (r.target.y - r.y) * k;
+      const dz = (r.z - prevZ) / Math.max(dt, 0.001);
+      r.speed += (dz - r.speed) * Math.min(1, dt * 8);
+      r.tilt += (clamp((r.target.x - r.xOffset) / 40, -1, 1) * 0.4 - r.tilt) * Math.min(1, dt * 6);
+      r.trail.push({ z: r.z, x: curveX(APP.track, r.z) + r.xOffset, y: slopeY(r.z) + r.y });
+      if (r.trail.length > 14) r.trail.shift();
+    });
+  }
+
+  function playerFinish(rank, time) {
+    if (PL.finished) return;
+    PL.finished = true;
+    APP.phase = 'result';
+    PL.myRank = rank;
+
+    $('resultHeadline').textContent = rank === 1 ? '🏆 1등으로 결승선 통과!' : rank + '위로 완주했어요!';
+    $('resultSub').textContent = '내 기록 ' + fmtTime(time) + ' · ' + PL.name + ' 펭귄';
+    $('resultNote').textContent = '호스트가 다시 시작하면 새 레이스가 열려요. 잠시 이 화면에서 기다려 주세요!';
+
+    // local standing from last state
+    const sorted = rankList(APP.racers);
+    renderPodium($('podiumEl'), sorted.map(r => ({ name: r.name, tubeId: r.tubeId, time: r.finishTime, id: r.id })), PL.id);
+    $('resultListEl').innerHTML = sorted.map((r, i) => resultRowHTML(i + 1, r.name, r.tubeId, r.finishTime, r.id === PL.id, false, r.finished ? '🏁' : '달리는 중')).join('');
+
+    setTimeout(() => {
+      $('hud').classList.add('hidden');
+      showScreen('resultOverlay');
+      playTone(784, 0.14);
+      setTimeout(() => playTone(1046, 0.32), 130);
+    }, 500);
+
+    $('retryBtn').style.display = 'none';
+
+    if (PL.results) renderPlayerResults();
+  }
+
+  function renderPlayerResults() {
+    if (!PL.results) return;
+    const rows = PL.results;
+    renderPodium($('podiumEl'), rows.map(r => ({ name: r[1], tubeId: r[2], time: r[3], id: r[5] })), PL.id);
+    $('resultListEl').innerHTML = rows.map(r => resultRowHTML(r[0], r[1], r[2], r[3], r[5] === PL.id, !!r[4])).join('');
+  }
+
+  function resultRowHTML(rank, name, tubeId, time, isMe, isBot, pendingText) {
+    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank + '위';
+    return '<div class="result-row' + (isMe ? ' me' : '') + '">' +
+      '<span class="r-rank">' + medal + '</span>' +
+      '<span class="r-dot" style="background:' + tubeOf(tubeId).main + '"></span>' +
+      '<span class="r-name">' + esc(name) + (isBot ? ' <span style="opacity:.55;font-size:11px">AI</span>' : '') + (isMe ? ' (나)' : '') + '</span>' +
+      '<span class="r-time">' + (time != null ? fmtTime(time) : (pendingText || '—')) + '</span>' +
+      '</div>';
+  }
+
+  function renderPodium(el, list, meId) {
+    const order = [1, 0, 2];
+    el.innerHTML = order.map(i => {
+      const r = list[i];
+      if (!r) return '<div class="podium-slot"></div>';
+      return '<div class="podium-slot' + (i === 0 ? ' first' : '') + (r.id === meId ? ' me' : '') + '">' +
+        '<div class="podium-medal">' + ['🥇', '🥈', '🥉'][i] + '</div>' +
+        '<div class="podium-name">' + esc(r.name) + '</div>' +
+        '<div class="podium-time">' + (r.time != null ? fmtTime(r.time) : '') + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  $('leaveBtn').addEventListener('click', () => {
+    if (PL.joined) publish({ t: 'leave', i: PL.id });
+    PL.joined = false;
+    clearInterval(PL.heart);
+    clearInterval(PL.steerTim);
+    try { if (NET.client) NET.client.end(true); } catch (_) {}
+    NET.client = null;
+    history.replaceState(null, '', location.pathname);
+    APP.mode = 'home';
+    APP.phase = 'idle';
+    showScreen('homeScreen');
+  });
+
+  $('resultHomeBtn').addEventListener('click', () => {
+    if (APP.mode === 'practice') {
+      APP.phase = 'idle';
+      showScreen('homeScreen');
+      APP.mode = 'home';
+      return;
+    }
+    showScreen('waitScreen');
+    APP.phase = 'lobby';
+  });
+
+  $('retryBtn').addEventListener('click', () => {
+    startPractice(savedNick || '나', savedTube);
+  });
+
+  window.addEventListener('beforeunload', () => {
+    try { if (PL.joined && NET.client) publish({ t: 'leave', i: PL.id }); } catch (_) {}
+  });
+
+  /* ============================================================
+     15. main loop
+  ============================================================ */
+  const IDLE = { camZ: 0, t: 0, racers: [] };
+  function buildIdle() {
+    const t = makeTrack('short');
+    IDLE.track = t;
+    IDLE.racers = [0, 1, 2].map(i => {
+      const r = mkRacer({ id: 'idle' + i, name: '', tube: TUBES[i].id, isBot: true }, i);
+      r.z = 320 + i * 90;
+      return r;
+    });
+  }
+  buildIdle();
+
+  let lastFrame = 0;
+  let idleBuilt = false;
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - (lastFrame || now)) / 1000);
+    lastFrame = now;
+
+    if (APP.mode === 'practice') {
+      const me = APP.racers[0];
+      if (APP.phase === 'racing' && me) {
+        PL.elapsed = (now - PR.raceStart) / 1000;
+        stepRace(APP.track, APP.racers, dt, PL.elapsed, () => inputSteer());
+        APP.racers.forEach(r => {
+          r.trail.push({ z: r.z, x: curveX(APP.track, r.z) + r.xOffset, y: slopeY(r.z) + r.y });
+          if (r.trail.length > 14) r.trail.shift();
+        });
+        updateRaceHud(me, APP.track, APP.racers);
+        if (me.finished) finishPractice(me);
+        const cap = APP.track.kind === 'long' ? 110 : 85;
+        if (PL.elapsed > cap && !me.finished) finishPractice(me);
+      }
+
+      if (APP.racers.length) {
+        const me2 = APP.racers[0];
+        renderWorld(APP.track, APP.racers, {
+          z: me2.z - 165,
+          x: curveX(APP.track, me2.z) + me2.xOffset * 0.65,
+          y: slopeY(me2.z) + me2.y + 98
+        }, { fovScale: 0.62 });
+      } else {
+        drawIdle(dt);
+      }
+    } else if (APP.mode === 'host') {
+      if (APP.phase === 'racing') hostTickRace(dt);
+      if (APP.track && APP.racers.length && APP.phase !== 'lobby' && APP.phase !== 'idle') {
+        const cam = hostCamera(dt);
+        const sorted = rankList(APP.racers);
+        renderWorld(APP.track, APP.racers, cam, { fovScale: 0.72, leaderId: sorted.length ? sorted[0].id : null });
+      } else {
+        drawIdle(dt);
+      }
+    } else if (APP.mode === 'player') {
+      const live = APP.track && APP.racers.length && (APP.phase === 'racing' || APP.phase === 'countdown' || APP.phase === 'result');
+      if (live) {
+        if (APP.phase === 'racing') advanceInterp(dt);
+        const me = APP.racers.find(r => r.id === PL.id) || APP.racers[0];
+        if (me) {
+          renderWorld(APP.track, APP.racers, {
+            z: me.z - 165,
+            x: curveX(APP.track, me.z) + me.xOffset * 0.65,
+            y: slopeY(me.z) + me.y + 98
+          }, { fovScale: 0.62 });
+          if (APP.phase === 'racing') updateRaceHud(me, APP.track, APP.racers);
+        }
+      } else {
+        drawIdle(dt);
+      }
+    } else {
+      drawIdle(dt);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function drawIdle(dt) {
+    IDLE.t += dt;
+    IDLE.camZ += dt * 150;
+    if (IDLE.camZ > IDLE.track.len - 1500) IDLE.camZ = 0;
+    const camZ = IDLE.camZ;
+    IDLE.racers.forEach((r, i) => {
+      r.z = camZ + 380 + i * 110 + Math.sin(IDLE.t * 0.6 + i) * 30;
+      r.xOffset = Math.sin(IDLE.t * 0.8 + i * 1.7) * 180;
+      r.y = 0;
+      r.tilt = Math.cos(IDLE.t * 0.8 + i * 1.7) * 0.25;
+      r.boostTimer = 0;
+      r.trail = [];
+    });
+    renderWorld(IDLE.track, IDLE.racers, {
+      z: camZ,
+      x: curveX(IDLE.track, camZ + 400),
+      y: slopeY(camZ) + 120
+    }, { fovScale: 0.62 });
+  }
+
+  function updateRaceHud(me, track, racers) {
+    const pct = clamp(Math.round(me.z / track.len * 100), 0, 100);
+    $('hudPct').textContent = pct + '%';
+    $('hudProgress').style.width = pct + '%';
+    $('hudSpeed').textContent = String(Math.max(0, Math.round(me.speed * 0.38)));
+
+    const zk = zoneKeyOf(track, me.z);
+    if (zk === 'jump') $('hudZone').textContent = '🏙️ 도시 위 비행';
+    else if (zk === 'pipe') $('hudZone').textContent = '❄️ 얼음 하프파이프';
+    else if (zk === 'final') $('hudZone').textContent = '🔥 파이널 스퍼트';
+    else $('hudZone').textContent = '❄️ 눈 슬로프';
+
+    const sorted = rankList(racers);
+    const myRank = Math.max(1, sorted.findIndex(r => r.id === me.id) + 1);
+    $('hudRank').textContent = String(myRank);
+    $('hudTotal').textContent = String(racers.length);
+
+    const rows = sorted.slice(0, 3);
+    if (myRank > 3 && me) rows.push(me);
+    $('miniBoard').innerHTML = rows.map(r => {
+      const rk = sorted.indexOf(r) + 1;
+      return '<div class="board-row' + (r.id === me.id ? ' me' : '') + '"><span>' + rk + '위 ' + esc(r.name) + '</span><span>' + (r.finished ? '🏁' : clamp(Math.round(r.z / track.len * 100), 0, 100) + '%') + '</span></div>';
+    }).join('');
+
+    if (IN.gyroOn) $('steerHint').textContent = '📱 폰 기울이기 작동 중';
+  }
+
+  /* ============================================================
+     16. practice finish
+  ============================================================ */
+  function finishPractice(me) {
+    if (APP.phase === 'result') return;
+    APP.phase = 'result';
+
+    const allFinished = APP.racers.every(r => r.finished);
+    if (!allFinished) {
+      APP.racers.forEach(r => {
+        if (!r.finished) {
+          const rem = Math.max(10, APP.track.len - r.z);
+          r.finishTime = me.finishTime + rem / Math.max(180, r.speed);
+        }
+      });
+    }
+    const sorted = rankList(APP.racers);
+    const myRank = sorted.findIndex(r => r.id === me.id) + 1;
+
+    if (myRank === 1) { PR.bestWins++; localStorage.setItem('pr_wins', String(PR.bestWins)); }
+
+    $('resultHeadline').textContent = myRank === 1 ? '🏆 1등으로 결승선 통과!' : myRank + '위로 완주했어요!';
+    $('resultSub').textContent = '완주 기록 ' + fmtTime(me.finishTime) + ' · ' + me.name + ' 펭귄';
+    $('resultNote').textContent = '연습 기록은 이 기기에만 저장돼요. 우승 ' + PR.bestWins + '회!';
+    $('retryBtn').style.display = 'block';
+    renderPodium($('podiumEl'), sorted.map(r => ({ name: r.name, tubeId: r.tubeId, time: r.finishTime, id: r.id })), me.id);
+    $('resultListEl').innerHTML = sorted.map(r => resultRowHTML(r.rank || sorted.indexOf(r) + 1, r.name, r.tubeId, r.finishTime, r.id === me.id, r.isBot)).join('');
+
+    setTimeout(() => {
+      $('hud').classList.add('hidden');
+      showScreen('resultOverlay');
+      playTone(784, 0.14);
+      setTimeout(() => playTone(1046, 0.32), 130);
+    }, 650);
+  }
+
+  function checkBest() { /* reserved for future best-time stats */ }
+
+  /* ============================================================
+     17. boot
+  ============================================================ */
+  if (roomParam && isHostParam) {
+    startHost(roomParam);
+  } else if (roomParam) {
+    openJoinScreen(roomParam);
+  } else {
+    APP.mode = 'home';
+    showScreen('homeScreen');
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
