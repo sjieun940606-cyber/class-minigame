@@ -1819,7 +1819,7 @@
       HOST.lastPub = t;
       publish({
         t: 'state',
-        e: +HOST.elapsed.toFixed(1),
+        e: +HOST.elapsed.toFixed(2),
         s: APP.racers.map(r => [
           r.id,
           Math.round(r.z),
@@ -2084,7 +2084,8 @@
   function applyState(m) {
     if (!Array.isArray(m.s)) return;
     const t = nowMs();
-    const dE = Math.max(0.1, (m.e || 0) - (PL.prevE || 0));
+    const dEraw = (m.e || 0) - (PL.prevE || 0);
+    const dE = dEraw > 0.01 ? dEraw : 0.1;
     PL.prevE = m.e || 0;
     m.s.forEach(entry => {
       const id = entry[0];
