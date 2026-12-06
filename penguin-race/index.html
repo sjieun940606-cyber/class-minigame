@@ -671,12 +671,12 @@
     const buildings = [];
     for (let z = jump[0] + 250; z < jump[1] + 420; z += 190) {
       for (let side = -3; side <= 3; side++) {
-        if (side === 0 && Math.random() < 0.35) continue;
+        if (side === 0) continue;
         buildings.push({
           z: z + rand(-40, 40),
-          x: side * 235 + rand(-45, 45),
-          w: rand(95, 175),
-          h: rand(160, 420),
+          x: side * 330 + rand(-45, 45),
+          w: rand(90, 165),
+          h: rand(140, 330),
           color: 'hsl(' + (215 + Math.random() * 20) + ',35%,' + (20 + Math.random() * 14) + '%)'
         });
       }
@@ -897,15 +897,16 @@
     // city skyline over the jump gap
     if (buildingsVisible(track, camZ)) {
       track.buildings
-        .filter(b => b.z > camZ + 30 && b.z < camZ + 2400)
+        .filter(b => b.z > camZ + 240 && b.z < camZ + 2400)
         .sort((a, b) => b.z - a.z)
         .forEach(b => {
           const bx = curveX(track, b.z) + b.x;
-          const by = slopeY(b.z) - 240;
+          const by = slopeY(b.z) - 300;
           const pBot = project(bx, by, b.z);
           const pTop = project(bx, by + b.h, b.z);
           if (!pBot || !pTop) return;
           const wPx = b.w * pBot.scale;
+          if (wPx > W * 1.1) return;
           const hPx = pBot.y - pTop.y;
           ctx.fillStyle = b.color;
           ctx.fillRect(pTop.x - wPx / 2, pTop.y, wPx, hPx);
