@@ -94,9 +94,9 @@
       P.snap = m; P.tc = m.tc || P.tc;
       if (typeof m.g === 'number' && m.g !== P.g) P.g = m.g;
       applyTeam();
-      if (m.ph === 'lobby') showLobby();
-      else if (m.ph === 'count' || m.ph === 'play') enterGame();
-      else if (m.ph === 'result') showLobby();
+      if (m.ph === 'lobby') { P.res = null; showLobby(); }
+      else if (m.ph === 'count' || m.ph === 'play') { if (P.ph !== 'play') P.res = null; enterGame(); }
+      else if (m.ph === 'result') { if (!P.res) showLobby(); }
       if (P.ctrl) P.ctrl.update(m);
       updateHud(m);
     } else if (m.t === 'res') {
