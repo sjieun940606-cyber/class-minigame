@@ -249,11 +249,13 @@
       var row = top[k];
       if (!row) { html += '<div class="pod"></div>'; return; }
       var face = mode === 'team' ? KP.teamFace(row.team) : KP.teamFace(row.team);
+      var best0 = Math.max(1, (top[0] && top[0].score) || 1);
+      var hh = Math.max(90, Math.round(210 * ((row.score || 0) / best0)));
       html += '<div class="pod p' + (k + 1) + '">' +
         '<div class="face" style="background:' + KP.teamColor(row.team) + '33">' + face + '</div>' +
         '<div class="nm">' + KP.esc(row.name) + '</div>' +
-        '<div class="sc">' + (row.team >= 0 ? (row.team + 1) + '조' : '') + '</div>' +
-        '<div class="bar">' + (k + 1) + '</div></div>';
+        '<div class="sc">' + KP.esc(row.label || String(row.score)) + '</div>' +
+        '<div class="bar" style="height:' + hh + 'px">' + (k + 1) + '</div></div>';
     });
     $('#podium').innerHTML = html;
     var unit = H.engine.unit || '';

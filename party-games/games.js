@@ -67,7 +67,7 @@
       bg(g, W, Hh);
       var e = H.eng, tc = H.teamCount, pulls = e.pulls;
       var total = pulls.reduce(function (a, b) { return a + b; }, 0) || 1;
-      var cx = W * 0.38, cy = Hh * 0.54, R = Math.min(Hh * 0.34, 300);
+      var cx = W * 0.40, cy = Hh * 0.53, R = Math.min(Hh * 0.40, 340);
       // 아레나 링
       g.save();
       g.strokeStyle = '#16233F'; g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, R + 26, 0, 7); g.stroke();
@@ -98,8 +98,8 @@
       g.strokeStyle = '#16233F'; g.lineWidth = 5; g.setLineDash([12, 10]);
       g.beginPath(); g.moveTo(cx, cy); g.lineTo(fx, fy); g.stroke(); g.setLineDash([]);
       g.fillStyle = '#F06449'; g.strokeStyle = '#16233F'; g.lineWidth = 5;
-      g.beginPath(); g.arc(fx, fy, 30, 0, 7); g.fill(); g.stroke();
-      txt(g, '🚩', fx, fy + 2, 30, '#fff', 'center');
+      g.beginPath(); g.arc(fx, fy, 40, 0, 7); g.fill(); g.stroke();
+      txt(g, '🚩', fx, fy + 2, 40, '#fff', 'center');
       // 오른쪽: 조 파워
       var bx = W * 0.72, by = 90, bh = Math.min(52, (Hh - 190) / tc - 8);
       txt(g, '조별 당기는 힘', bx, by - 34, 28, '#16233F', 'left', 700);
@@ -187,10 +187,13 @@
         g.fillStyle = '#B97A3F'; g.strokeStyle = '#16233F'; g.lineWidth = 5;
         rr(g, -s * 0.6, -s * 1.02, s * 1.2, s * 0.24, s * 0.1); g.fill(); g.stroke();
         // 균열
-        if (hp < 70) {
-          g.strokeStyle = '#6B3A17'; g.lineWidth = 5;
-          g.beginPath(); g.moveTo(-s * 0.3, -s * 0.4); g.lineTo(-s * 0.05, -s * 0.1); g.lineTo(-s * 0.25, s * 0.2); g.stroke();
-          if (hp < 35) { g.beginPath(); g.moveTo(s * 0.25, -s * 0.5); g.lineTo(s * 0.05, -s * 0.15); g.lineTo(s * 0.3, s * 0.25); g.stroke(); }
+        if (hp < 72) {
+          g.strokeStyle = '#6B3A17'; g.lineWidth = 5; g.lineJoin = 'round';
+          g.beginPath(); g.moveTo(-s * 0.34, -s * 0.62); g.lineTo(-s * 0.12, -s * 0.34); g.lineTo(-s * 0.3, -s * 0.1); g.lineTo(-s * 0.08, s * 0.16); g.stroke();
+          if (hp < 40) {
+            g.beginPath(); g.moveTo(s * 0.34, -s * 0.66); g.lineTo(s * 0.1, -s * 0.3); g.lineTo(s * 0.32, -s * 0.02); g.stroke();
+            g.beginPath(); g.moveTo(s * 0.02, s * 0.1); g.lineTo(s * 0.24, s * 0.34); g.stroke();
+          }
         }
         if (hp <= 0) { txt(g, '💥', 0, 0, s * 2, '#fff', 'center'); }
         g.restore();
