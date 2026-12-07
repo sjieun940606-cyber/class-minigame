@@ -226,7 +226,8 @@
     var sums = new Array(H.teamCount).fill(0), cnts = new Array(H.teamCount).fill(0);
     H.result.rows.forEach(function (r) { if (r.team >= 0) { sums[r.team] += r.score; cnts[r.team]++; } });
     var trows = [];
-    for (var i = 0; i < H.teamCount; i++) trows.push({ name: (i + 1) + '조', team: i, score: Math.round(sums[i] * 10) / 10, label: Math.round(sums[i]) + '점' });
+    var u = (H.engine && H.engine.unit) || '점';
+    for (var i = 0; i < H.teamCount; i++) trows.push({ name: (i + 1) + '조', team: i, score: Math.round(sums[i] * 10) / 10, label: (Math.round(sums[i] * 10) / 10) + u });
     trows.sort(function (a, b) { return H.engine.rankBy === 'asc' ? a.score - b.score : b.score - a.score; });
     H.result.trows = trows;
     SND.fanfare();
