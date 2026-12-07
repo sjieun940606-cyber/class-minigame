@@ -245,7 +245,7 @@
     },
     bot: function (H, p, dt) {
       if (!p.bot) return;
-      var g = p.g; if (!g.d) { g.d = 0; g.v = 0; g.last = ''; }
+      var g = p.g; if (g.d == null) { g.d = 0; g.v = 0; g.last = ''; }
       g.bt = (g.bt || 0) - dt;
       if (g.bt <= 0) {
         g.bt = KP.rand(0.13, 0.26) / (p.skill || 1);
@@ -255,7 +255,7 @@
     tick: function (H, dt) {
       var self = this;
       H.players.forEach(function (p) {
-        var g = p.g; if (!g.d) { g.d = 0; g.v = 0; g.last = ''; }
+        var g = p.g; if (g.d == null) { g.d = 0; g.v = 0; g.last = ''; }
         g.wrong = Math.max(0, (g.wrong || 0) - dt);
         g.v = Math.max(0, g.v - (g.wrong > 0 ? 9 : 1.7) * dt);
         g.d = Math.min(100, g.d + g.v * dt * 1.55);
