@@ -80,6 +80,7 @@
     if (m.t === 'ok') {
       P.joined = true; P.idx = m.idx; P.team = m.team; P.tc = m.tc;
       if (joinTimer) { clearInterval(joinTimer); joinTimer = null; }
+      if (!P.keepTimer) P.keepTimer = setInterval(sendJoin, 8000);
       $('#pJoinBtn').textContent = '게임 로비 입장하기';
       $('#pMeName').textContent = P.name;
       $('#pMeName2').textContent = P.name;
