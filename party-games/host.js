@@ -79,7 +79,7 @@
       if (p.name !== name) p.name = name;
     }
     H.net.pub(KP.BASE + '/' + H.code + '/j/' + id, { t: 'ok', idx: p.idx, team: p.team, tc: H.teamCount, g: H.game, ph: H.phase, cd: Math.max(0, H.countT) });
-    renderTeamGrid(); renderHeader(); publishState(true);
+    renderTeamGrid(); renderHeader(); renderHero(); publishState(true);
   }
   function onBye(m) {
     if (m.id && H.players.has(m.id) && !H.players.get(m.id).bot) {
@@ -115,7 +115,7 @@
       };
       H.players.set(id, p); H.order.push(id);
     }
-    renderTeamGrid(); renderHeader(); publishState(true);
+    renderTeamGrid(); renderHeader(); renderHero(); publishState(true);
   }
   function clearBots() {
     var keep = [];
@@ -124,7 +124,7 @@
     keep.forEach(function (id) { map.set(id, H.players.get(id)); });
     H.players = map;
     H.order = keep;
-    renderTeamGrid(); renderHeader(); publishState(true);
+    renderTeamGrid(); renderHeader(); renderHero(); publishState(true);
   }
 
   /* ---------- 렌더: 로비 ---------- */
@@ -196,6 +196,7 @@
         '</div>';
     }
     grid.innerHTML = out;
+    grid.className = 'tgrid' + (H.teamCount > 9 ? ' many' : '');
     renderHeader();
   }
 
