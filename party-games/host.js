@@ -410,11 +410,19 @@
     g.font = "400 150px 'Segoe UI Emoji',sans-serif"; g.fillText('📱', W / 2, Hh / 2 + 330);
   }
   function drawCount(g, W, Hh) {
-    g.fillStyle = 'rgba(255,253,246,.82)'; g.fillRect(0, 0, W, Hh);
-    var n = Math.ceil(H.countT);
-    g.font = "400 300px 'Black Han Sans',sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,253,246,.86)'; g.fillRect(0, 0, W, Hh);
+    var n = Math.max(1, Math.ceil(H.countT));
+    var R = Math.min(Hh * 0.30, 210);
+    g.beginPath(); g.arc(W / 2, Hh / 2, R, 0, 7);
     g.fillStyle = n <= 1 ? '#F06449' : '#2F6FE4';
-    g.fillText(n === 0 ? 'START!' : String(n), W / 2, Hh / 2);
+    g.save(); g.shadowColor = 'rgba(22,35,63,.35)'; g.shadowBlur = 0; g.shadowOffsetY = 14;
+    g.fill(); g.restore();
+    g.strokeStyle = '#16233F'; g.lineWidth = 12; g.beginPath(); g.arc(W / 2, Hh / 2, R, 0, 7); g.stroke();
+    g.font = "400 " + Math.round(R * 1.25) + "px 'Black Han Sans',sans-serif";
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+    g.fillText(String(n), W / 2, Hh / 2 + 8);
+    g.font = "400 44px 'Jua',sans-serif"; g.fillStyle = '#16233F';
+    g.fillText('곧 시작합니다!', W / 2, Hh / 2 + R + 70);
   }
   function drawResultStage(g, W, Hh) {
     g.fillStyle = '#FFFDF6'; g.fillRect(0, 0, W, Hh);

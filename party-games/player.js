@@ -207,6 +207,7 @@
           var t = e.touches ? e.touches[0] : e;
           sy = t.clientY; sx = t.clientX; gold = Math.random() < 0.1;
           pad.style.transform = 'translateY(4px)';
+          try { pad.setPointerCapture(e.pointerId); } catch (err) {}
         }
         function move(e) {
           if (sy == null) return;
