@@ -263,8 +263,7 @@
       var row = top[k];
       if (!row) { html += '<div class="pod"></div>'; return; }
       var face = mode === 'team' ? KP.teamFace(row.team) : KP.teamFace(row.team);
-      var best0 = Math.max(1, (top[0] && top[0].score) || 1);
-      var hh = Math.max(90, Math.round(210 * ((row.score || 0) / best0)));
+      var hh = [210, 168, 132][k] || 120;
       html += '<div class="pod p' + (k + 1) + '">' +
         '<div class="face" style="background:' + KP.teamColor(row.team) + '33">' + face + '</div>' +
         '<div class="nm">' + KP.esc(row.name) + '</div>' +
