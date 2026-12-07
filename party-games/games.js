@@ -67,7 +67,7 @@
       bg(g, W, Hh);
       var e = H.eng, tc = H.teamCount, pulls = e.pulls;
       var total = pulls.reduce(function (a, b) { return a + b; }, 0) || 1;
-      var cx = W * 0.40, cy = Hh * 0.53, R = Math.min(Hh * 0.40, 340);
+      var cx = W * 0.35, cy = Hh * 0.50, R = Math.min(Hh * 0.33, 288);
       // 아레나 링
       g.save();
       g.strokeStyle = '#16233F'; g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, R + 26, 0, 7); g.stroke();
@@ -80,7 +80,7 @@
         g.fillStyle = C[i % C.length] + (i === 0 ? '' : 'CC'); g.fill();
         g.strokeStyle = '#FFFDF6'; g.lineWidth = 4; g.stroke();
         // 이름
-        var mid = a0 + ang / 2, lx = cx + Math.cos(mid) * (R + 62), ly = cy + Math.sin(mid) * (R + 62);
+        var mid = a0 + ang / 2, lx = cx + Math.cos(mid) * (R + 46), ly = cy + Math.sin(mid) * (R + 46);
         txt(g, (i + 1) + '조', lx, ly, tc > 9 ? 22 : 28, C[i % C.length], 'center', 700);
         a0 += ang;
       }
@@ -101,17 +101,17 @@
       g.beginPath(); g.arc(fx, fy, 40, 0, 7); g.fill(); g.stroke();
       txt(g, '🚩', fx, fy + 2, 40, '#fff', 'center');
       // 오른쪽: 조 파워
-      var bx = W * 0.72, by = 90, bh = Math.min(52, (Hh - 190) / tc - 8);
+      var bw = 330, bx = W - bw - 132, by = 92, bh = Math.min(46, (Hh - 190) / tc - 6);
       txt(g, '조별 당기는 힘', bx, by - 34, 28, '#16233F', 'left', 700);
       var maxP = Math.max.apply(null, pulls) || 1;
       for (var k = 0; k < tc; k++) {
-        var y = by + k * (bh + 10);
+        var y = by + k * (bh + 9);
         g.fillStyle = '#fff'; g.strokeStyle = '#16233F'; g.lineWidth = 4;
-        rr(g, bx, y, 430, bh, bh / 2); g.fill(); g.stroke();
-        var w = Math.max(0, (pulls[k] / maxP) * (430 - 8));
+        rr(g, bx, y, bw, bh, bh / 2); g.fill(); g.stroke();
+        var w = Math.max(0, (pulls[k] / maxP) * (bw - 8));
         if (w > 4) { g.fillStyle = C[k % C.length]; rr(g, bx + 4, y + 4, w, bh - 8, (bh - 8) / 2); g.fill(); }
-        txt(g, (k + 1) + '조', bx + 16, y + bh / 2, Math.min(24, bh * 0.55), '#16233F', 'left', 700);
-        txt(g, Math.round(pulls[k]), bx + 414, y + bh / 2, Math.min(26, bh * 0.6), '#16233F', 'right', 700);
+        txt(g, (k + 1) + '조', bx + 14, y + bh / 2, Math.min(22, bh * 0.52), '#16233F', 'left', 700);
+        txt(g, Math.round(pulls[k]), bx + bw + 104, y + bh / 2, Math.min(24, bh * 0.56), '#16233F', 'right', 700);
       }
       if (mag > 0.55) {
         var lead = pulls.indexOf(Math.max.apply(null, pulls));
