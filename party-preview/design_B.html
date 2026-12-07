@@ -61,7 +61,7 @@
   .secline .n{background:#23204A;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px}
   .secline .r{margin-left:auto;font-size:12px;font-weight:800;color:var(--ink-3)}
   .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-  .g{border-radius:22px;padding:15px 15px 14px;min-height:126px;display:flex;flex-direction:column;gap:8px;position:relative;border:2px solid transparent}
+  .g{border-radius:22px;padding:16px 16px 15px;min-height:150px;display:flex;flex-direction:column;gap:8px;position:relative;border:2px solid transparent}
   .g .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.72)}
   .g h3{font-size:16px;font-weight:900;letter-spacing:-.02em;margin-top:auto}
   .g p{font-size:11.5px;font-weight:800;color:var(--ink-2);opacity:.85}
@@ -69,7 +69,7 @@
   .c1{background:#FFE6DC} .c2{background:#E4EEFF} .c3{background:#FFF1CF}
   .c4{background:#E2F6F1} .c5{background:#EEE7FF} .c6{background:#FFE9EF}
   .g.on{border-color:#23204A;box-shadow:0 16px 26px -22px rgba(35,32,74,.9)}
-  .g.on:after{content:"지금 이거!";position:absolute;left:15px;bottom:12px;background:#23204A;color:#fff;font-size:10px;font-weight:900;padding:3px 8px;border-radius:8px}
+  .g.on .tag{background:#23204A;color:#fff}
 
   /* right rail */
   .rail{display:flex;flex-direction:column;gap:16px}
@@ -101,7 +101,12 @@
   .t.done{background:#EFF5FF;border-color:#CFDFF7}
   .bots{display:flex;gap:8px;margin-top:12px}
   .bots div{flex:1;text-align:center;font-size:12px;font-weight:900;color:var(--blue-d);background:var(--blue-50);border:2px dashed #C6D9F9;border-radius:12px;padding:8px 0}
-  .foot{margin-top:16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;color:#A9A4BC}
+    .flow{display:flex;align-items:center;gap:10px;margin-top:14px;background:#fff;border:2px solid #F3E6DC;border-radius:18px;padding:12px 14px}
+  .flow b{font-size:13px;font-weight:900;color:var(--ink)}
+  .flow div{flex:1;font-size:12px;font-weight:800;color:var(--ink-2);background:#FDF6F1;border-radius:11px;padding:9px 11px;display:flex;align-items:center;gap:8px}
+  .flow div span{width:20px;height:20px;border-radius:6px;background:#F06449;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;flex:none}
+  .flow .f2 span{background:#2563EB} .flow .f3 span{background:#12A594}
+.foot{margin-top:16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;color:#A9A4BC}
 </style>
 </head>
 <body>
@@ -147,7 +152,7 @@
         <span class="r">고른 종목은 참가자 폰에 자동으로 뜹니다</span>
       </div>
       <div class="games">
-        <div class="g c1 on"><span class="tag">팀전</span><div class="ic">🪢</div><h3>단체 줄다리기</h3><p>조 대항 연타 대결</p></div>
+        <div class="g c1 on"><span class="tag">팀전 · 지금</span><div class="ic">🪢</div><h3>단체 줄다리기</h3><p>조 대항 연타 대결</p></div>
         <div class="g c2"><span class="tag">팀전</span><div class="ic">🎊</div><h3>박 터뜨리기</h3><p>콩주머니를 던져 상대 박 터뜨리기</p></div>
         <div class="g c3"><span class="tag">개인전</span><div class="ic">🏃</div><h3>100미터 달리기</h3><p>왼발·오른발 번갈아 터치</p></div>
         <div class="g c4"><span class="tag">개인전</span><div class="ic">🚧</div><h3>110m 허들</h3><p>타이밍 맞춰 점프</p></div>
@@ -156,6 +161,13 @@
         <div class="g c2"><span class="tag">개인전</span><div class="ic">🎯</div><h3>10미터 권총 사격</h3><p>만점 10.9점 × 5발</p></div>
         <div class="g c3"><span class="tag">개인전</span><div class="ic">⏱️</div><h3>10초를 맞춰라</h3><p>10.00초에 STOP</p></div>
         <div class="g c5"><span class="tag">개인전</span><div class="ic">🔮</div><h3>행운권 구슬 추첨</h3><p>7단계 대장정</p></div>
+      </div>
+
+      <div class="flow">
+        <b>이번 타임 흐름</b>
+        <div class="f1"><span>1</span> 몸풀기 · 팀전 2종</div>
+        <div class="f2"><span>2</span> 개인 도전 5종</div>
+        <div class="f3"><span>3</span> 마무리 추첨 2종</div>
       </div>
     </section>
 

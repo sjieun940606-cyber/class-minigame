@@ -53,13 +53,13 @@
   .li.on .sd{color:#A9CBF0}
   /* center */
   .center{display:flex;flex-direction:column;gap:16px}
-  .maincard{background:var(--card);border-radius:22px;color:var(--ink);padding:26px 28px;box-shadow:0 30px 60px -46px rgba(0,0,0,.95);position:relative;overflow:hidden}
+  .maincard{background:var(--card);border-radius:22px;color:var(--ink);padding:30px 32px 26px;min-height:286px;display:flex;flex-direction:column;box-shadow:0 30px 60px -46px rgba(0,0,0,.95);position:relative;overflow:hidden}
   .maincard:after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(46,116,181,.10),transparent 68%)}
   .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--blue)}
   .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--coral)}
   .maincard h1{font-size:38px;font-weight:900;letter-spacing:-.035em;margin:8px 0 8px}
   .maincard p{font-size:14px;color:var(--ink-2);line-height:1.55;max-width:560px;font-weight:600}
-  .mrow{display:flex;align-items:center;gap:22px;margin-top:20px}
+  .mrow{display:flex;align-items:center;gap:22px;margin-top:auto;padding-top:24px}
   .stats{display:flex;gap:26px}
   .stat .k{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--ink-3)}
   .stat .v{font-size:20px;font-weight:900;margin-top:2px}
@@ -97,7 +97,9 @@
   .seg span{flex:1;text-align:center;font-size:10.5px;font-weight:800;color:var(--ink-3);padding:5px 0;border-radius:7px}
   .seg span.on{background:var(--navy);color:#fff}
   .rows{display:flex;flex-direction:column;gap:5px}
-  .row{display:grid;grid-template-columns:16px 1fr 40px;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ink-2);padding:5px 6px;border-radius:8px}
+  .row{display:grid;grid-template-columns:10px 1fr 62px;align-items:center;gap:9px;font-size:11.5px;font-weight:700;color:var(--ink-2);padding:6px 7px;border-radius:8px}
+  .row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .cnt{font-size:10px;font-weight:800;color:var(--ink-3);text-align:right}
   .row .dot{width:9px;height:9px;border-radius:3px}
   .row .bar{height:6px;border-radius:99px;background:#E6EDF6;overflow:hidden}
   .row .bar i{display:block;height:100%;border-radius:99px;background:var(--blue)}
@@ -105,6 +107,15 @@
   .row.me .bar i{background:var(--coral)}
   .bots{display:flex;gap:6px;margin-top:12px}
   .bots div{flex:1;text-align:center;font-size:11px;font-weight:800;color:var(--blue);border:1px dashed #C6D9F9;border-radius:9px;padding:7px 0;background:#F5F9FF}
+  .band{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 16px}
+  .band .bs{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .band .bs b{font-size:13px;color:#EAF2FB}
+  .band .bs span{margin-left:auto;font-size:11px;font-weight:700;color:#8FAECF}
+  .bsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .bs1{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px}
+  .bs1 i{width:22px;height:22px;flex:none;border-radius:7px;background:rgba(76,147,216,.28);color:#BEDCF8;font-style:normal;font-size:11px;font-weight:900;display:grid;place-items:center}
+  .bs1 b{display:block;font-size:12px;color:#EAF2FB}
+  .bs1 p{font-size:10.5px;font-weight:600;color:#8FAECF;margin-top:2px;line-height:1.35}
   .note{font-size:10.5px;color:#8FAECF;font-weight:700;padding:0 4px}
 </style>
 </head>
@@ -166,6 +177,14 @@
           <div class="tile"><div class="e">🔮</div><div class="n">구슬 추첨</div><div class="k">개인전</div></div>
         </div>
       </div>
+      <div class="band">
+        <div class="bs"><b>이번 타임 진행</b><span>몸풀기 → 개인 도전 → 마무리 추첨</span></div>
+        <div class="bsteps">
+          <div class="bs1"><i>1</i><div><b>팀전으로 몸풀기</b><p>줄다리기 · 박 터뜨리기로 조 호흡 맞추기</p></div></div>
+          <div class="bs1"><i>2</i><div><b>개인 도전 5종</b><p>달리기 · 허들 · 수영 · 사격 · 10초</p></div></div>
+          <div class="bs1"><i>3</i><div><b>마무리 한 판</b><p>두더지 · 행운권 구슬 추첨으로 텐션 마무리</p></div></div>
+        </div>
+      </div>
     </div>
 
     <div class="right">
@@ -184,14 +203,18 @@
         <div class="bh"><b>🤝 조 현황</b><span>56 / 60명</span></div>
         <div class="seg"><span>2팀</span><span>4팀</span><span>8팀</span><span class="on">12팀</span><span>15팀</span></div>
         <div class="rows">
-          <div class="row me">🟦 1조 · 우리 조<span></span><div class="bar"><i style="width:100%"></i></div></div>
-          <div class="row">🟥 2조<span></span><div class="bar"><i style="width:100%"></i></div></div>
-          <div class="row">🟩 3조<span></span><div class="bar"><i style="width:80%"></i></div></div>
-          <div class="row">🟪 4조<span></span><div class="bar"><i style="width:100%"></i></div></div>
-          <div class="row">🟨 5조<span></span><div class="bar"><i style="width:80%"></i></div></div>
-          <div class="row">🟦 6조<span></span><div class="bar"><i style="width:100%"></i></div></div>
-          <div class="row">🟥 7조<span></span><div class="bar"><i style="width:80%"></i></div></div>
-          <div class="row">🟩 8조<span></span><div class="bar"><i style="width:60%"></i></div></div>
+          <div class="row me"><i class="dot" style="background:#2E74B5"></i><span class="nm">1조 · 우리 조</span><span class="cnt">5/5</span></div>
+          <div class="row"><i class="dot" style="background:#F06449"></i><span class="nm">2조</span><span class="cnt">5/5</span></div>
+          <div class="row"><i class="dot" style="background:#12A594"></i><span class="nm">3조</span><span class="cnt">4/5</span></div>
+          <div class="row"><i class="dot" style="background:#7A5AF8"></i><span class="nm">4조</span><span class="cnt">5/5</span></div>
+          <div class="row"><i class="dot" style="background:#E2A03F"></i><span class="nm">5조</span><span class="cnt">4/5</span></div>
+          <div class="row"><i class="dot" style="background:#2E74B5"></i><span class="nm">6조</span><span class="cnt">5/5</span></div>
+          <div class="row"><i class="dot" style="background:#F06449"></i><span class="nm">7조</span><span class="cnt">4/5</span></div>
+          <div class="row"><i class="dot" style="background:#12A594"></i><span class="nm">8조</span><span class="cnt">4/5</span></div>
+          <div class="row"><i class="dot" style="background:#7A5AF8"></i><span class="nm">9조</span><span class="cnt">3/5</span></div>
+          <div class="row"><i class="dot" style="background:#E2A03F"></i><span class="nm">10조</span><span class="cnt">3/5</span></div>
+          <div class="row"><i class="dot" style="background:#2E74B5"></i><span class="nm">11조</span><span class="cnt">2/5</span></div>
+          <div class="row"><i class="dot" style="background:#F06449"></i><span class="nm">12조</span><span class="cnt">1/5</span></div>
         </div>
         <div class="bots"><div>+ 봇 1명</div><div>+ 5명</div><div>봇 리허설</div></div>
       </div>
