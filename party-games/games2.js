@@ -104,15 +104,22 @@
       bg(g, W, Hh);
       txt(g, '두더지를 잡아라!', 44, 50, 32, '#16233F', 'left', 700);
       txt(g, '두더지 +10 · 폭탄 −20 · 강아지 1.5초 정지', 44, 90, 21, '#6C7C99', 'left');
-      // 잔디 밭
+      // 잔디 밭 + 3x3 데모 보드
       var fx = 40, fy = 130, fw = W - 400, fh = Hh - 190;
       g.fillStyle = '#DFF8EF'; g.strokeStyle = '#16233F'; g.lineWidth = 4;
       rr(g, fx, fy, fw, fh, 20); g.fill(); g.stroke();
-      // 중앙 마스코트 + 몰 전체 카운트
+      var cs = Math.min((fw - 120) / 3, (fh - 120) / 3, 150);
+      var gx = fx + (fw - cs * 3) / 2, gy = fy + (fh - cs * 3) / 2 - 10;
+      for (var r2 = 0; r2 < 3; r2++) for (var c2 = 0; c2 < 3; c2++) {
+        g.fillStyle = '#fff'; g.strokeStyle = '#16233F'; g.lineWidth = 4;
+        rr(g, gx + c2 * cs + 6, gy + r2 * cs + 6, cs - 12, cs - 12, 18); g.fill(); g.stroke();
+      }
+      var pop = Math.floor(H.elapsed * 2) % 9;
+      var pcx = gx + (pop % 3) * cs + cs / 2, pcy = gy + Math.floor(pop / 3) * cs + cs / 2;
+      txt(g, (pop % 4 === 0) ? '💣' : ((pop % 5 === 0) ? '🐶' : '🐹'), pcx, pcy, cs * 0.5, '#16233F', 'center');
       var totalHits = 0; H.players.forEach(function (p) { totalHits += (p.sc || 0); });
-      txt(g, '🔨', fx + fw / 2, fy + fh / 2 - 30, 110, '#16233F', 'center');
-      txt(g, '지금까지 ' + totalHits + '점!', fx + fw / 2, fy + fh / 2 + 70, 34, '#0E8C6C', 'center', 700);
-      txt(g, '참가자 화면에서 두더지를 잡는 중', fx + fw / 2, fy + fh - 30, 22, '#6C7C99', 'center');
+      txt(g, '지금까지 ' + totalHits + '점!', fx + fw / 2, fy + fh - 44, 34, '#0E8C6C', 'center', 700);
+      txt(g, '참가자 화면에서 두더지를 잡는 중', fx + fw / 2, fy + 40, 22, '#6C7C99', 'center');
       var rows = H.list().map(function (p) { return { nm: (p.team + 1) + '조 ' + p.name, team: p.team, v: p.sc + '점' }; });
       board(g, W, Hh, rows, 9);
     },
@@ -312,7 +319,9 @@
     },
     draw: function (H, g, W, Hh) {
       bg(g, W, Hh);
-      var e = H.eng, m = e.machine;
+      var e = H.eng;
+      if (!e.built || e.h !== Hh || e.w !== W) { this.build(H, W, Hh); e.h = Hh; e.w = W; }
+      var m = e.machine;
       txt(g, '행운권 구슬 추첨', 44, 50, 32, '#16233F', 'left', 700);
       txt(g, '7단계 대장정 · 터보패드 → 범퍼 → 게이트 → 회오리 → 물레방아', 44, 90, 20, '#6C7C99', 'left');
       // 기계 프레임
