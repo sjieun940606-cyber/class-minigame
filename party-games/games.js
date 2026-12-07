@@ -239,7 +239,7 @@
       var g = p.g;
       if (g.d == null) { g.d = 0; g.v = 0; g.last = ''; }
       if (m.f === g.last) { g.v *= 0.55; g.wrong = 0.6; }
-      else { g.v = Math.min(11, g.v + 1.15); }
+      else { g.v = Math.min(9.6, g.v + 1.05); }
       g.last = m.f; g.steps = (g.steps || 0) + 1;
       if (g.d < 100) p.sc = Math.round(g.d * 10) / 10;
     },
@@ -258,7 +258,7 @@
         var g = p.g; if (g.d == null) { g.d = 0; g.v = 0; g.last = ''; }
         g.wrong = Math.max(0, (g.wrong || 0) - dt);
         g.v = Math.max(0, g.v - (g.wrong > 0 ? 9 : 1.7) * dt);
-        g.d = Math.min(100, g.d + g.v * dt * 1.55);
+        g.d = Math.min(100, g.d + g.v * dt * 0.66);
         p.sc = Math.round(g.d * 10) / 10;
         if (g.d >= 100 && !p.done) { p.done = true; p.finT = H.elapsed; }
       });
@@ -269,7 +269,7 @@
       var list = H.list().filter(function (p) { return p.g.d != null; });
       var lead = list.slice(0, 5);
       var laneH = Math.min(96, (Hh - 190) / Math.max(1, lead.length));
-      var x0 = 60, x1 = W - 330;
+      var x0 = 60, x1 = W - 380;
       txt(g, '100m 트랙', x0, 52, 30, '#16233F', 'left', 700);
       // 트랙 배경
       g.fillStyle = '#FFF3E4'; g.strokeStyle = '#16233F'; g.lineWidth = 4;
@@ -290,7 +290,7 @@
       g.beginPath(); g.moveTo(x1, 90); g.lineTo(x1, Hh - 90); g.stroke(); g.setLineDash([]);
       txt(g, 'FINISH', x1, Hh - 56, 26, '#F06449', 'center', 700);
       // 순위
-      var bx = W - 300;
+      var bx = W - 340;
       txt(g, '중간 순위', bx, 52, 26, '#16233F', 'left', 700);
       H.list().slice(0, 9).forEach(function (p, i) {
         var y = 92 + i * 46;
@@ -352,11 +352,11 @@
         var g = p.g; g.d = g.d || 0;
         g.stumble = Math.max(0, (g.stumble || 0) - dt);
         g.jumpFx = Math.max(0, (g.jumpFx || 0) - dt);
-        var base = 9.6;
+        var base = 14.5;
         g.v = g.v == null ? base : g.v;
         if (g.stumble > 0) g.v = Math.max(4.2, g.v - 16 * dt);
-        else g.v = Math.min(13.5, g.v + (base - g.v) * 0.6 * dt);
-        if (!g.fin) g.d = Math.min(110, g.d + g.v * dt);
+        else g.v = Math.min(17, g.v + (base - g.v) * 0.6 * dt);
+        if (!g.fin) g.d = Math.min(110, g.d + g.v * dt * 0.62);
         p.sc = Math.round(g.d * 10) / 10;
         if (g.d >= 110 && !g.fin) { g.fin = true; p.finT = H.elapsed; }
         // 자동 실패 판정
@@ -457,7 +457,7 @@
         g.wrong = Math.max(0, (g.wrong || 0) - dt);
         g.tired = Math.max(0, (g.tired || 0) - dt);
         g.v = Math.max(0, g.v - (g.tired > 0 ? 7 : (g.wrong > 0 ? 6 : 1.1)) * dt);
-        if (!g.fin) g.d = Math.min(50, g.d + g.v * dt * 1.15);
+        if (!g.fin) g.d = Math.min(50, g.d + g.v * dt * 0.5);
         p.sc = Math.round(g.d * 10) / 10;
         if (g.d >= 50 && !g.fin) { g.fin = true; p.finT = H.elapsed; }
       });
