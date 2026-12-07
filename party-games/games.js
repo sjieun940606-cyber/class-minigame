@@ -237,7 +237,7 @@
     input: function (H, p, m) {
       if (m.a !== 'step') return;
       var g = p.g;
-      if (!g.d) { g.d = 0; g.v = 0; g.last = ''; }
+      if (g.d == null) { g.d = 0; g.v = 0; g.last = ''; }
       if (m.f === g.last) { g.v *= 0.55; g.wrong = 0.6; }
       else { g.v = Math.min(11, g.v + 1.15); }
       g.last = m.f; g.steps = (g.steps || 0) + 1;
