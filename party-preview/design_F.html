@@ -72,6 +72,10 @@ body:before{left:6%} body:after{right:8%;transform:rotate(-14deg);background:lin
 
 /* right */
 .right{display:flex;flex-direction:column;gap:12px}
+.fband{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.fband div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}
+.fband b{display:block;font-size:12px;color:var(--gold-l);margin-bottom:3px}
+.fband span{font-size:11px;color:#B9C8EA;font-weight:700;line-height:1.4}
 .ticket{background:linear-gradient(180deg,#FFF9EC,#FFEBC4);color:var(--ink);border-radius:18px;padding:14px;position:relative}
 .ticket:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:18px 18px 0 0;background:repeating-linear-gradient(90deg,var(--coral) 0 14px, var(--gold) 14px 28px, var(--blue) 28px 42px)}
 .ticket .tk{display:flex;align-items:center;gap:7px;font-weight:900;font-size:12.5px;letter-spacing:.06em;color:#8A5B00;margin:4px 0 10px}
@@ -127,7 +131,7 @@ body:before{left:6%} body:after{right:8%;transform:rotate(-14deg);background:lin
       <div class="stage-body">
         <section>
           <div class="nowbox">
-            <div class="em">🪢</div>
+            <div class="em">🤼</div>
             <div>
               <div class="nt">NOW ON STAGE · GAME 01</div>
               <h2>단체 줄다리기</h2>
@@ -141,7 +145,7 @@ body:before{left:6%} body:after{right:8%;transform:rotate(-14deg);background:lin
           </div>
 
           <div class="games">
-            <div class="gm on"><div class="e">🪢</div><div class="k">TEAM 01</div><h3>단체 줄다리기</h3><p>조 대항 연타 대결</p></div>
+            <div class="gm on"><div class="e">🤼</div><div class="k">TEAM 01</div><h3>단체 줄다리기</h3><p>조 대항 연타 대결</p></div>
             <div class="gm"><div class="e">🎊</div><div class="k">TEAM 02</div><h3>박 터뜨리기</h3><p>콩주머니로 상대 박 터뜨리기</p></div>
             <div class="gm"><div class="e">🏃</div><div class="k">SOLO 03</div><h3>100미터 달리기</h3><p>왼발·오른발 번갈아 터치</p></div>
             <div class="gm"><div class="e">🚧</div><div class="k">SOLO 04</div><h3>110m 허들</h3><p>타이밍 맞춰 점프</p></div>
@@ -150,6 +154,12 @@ body:before{left:6%} body:after{right:8%;transform:rotate(-14deg);background:lin
             <div class="gm"><div class="e">🎯</div><div class="k">SOLO 07</div><h3>10미터 권총 사격</h3><p>만점 10.9점 × 5발</p></div>
             <div class="gm"><div class="e">⏱️</div><div class="k">SOLO 08</div><h3>10초를 맞춰라</h3><p>10.00초에 가장 가깝게 STOP</p></div>
             <div class="gm"><div class="e">🔮</div><div class="k">SOLO 09</div><h3>행운권 구슬 추첨</h3><p>7단계 대장정 · 행운 레이스</p></div>
+          </div>
+
+          <div class="fband">
+            <div class="fb1"><b>🏁 이번 타임 코스</b><span>몸풀기(팀전 2종) → 개인 도전 5종 → 마무리 추첨</span></div>
+            <div class="fb2"><b>🏆 시상</b><span>종목마다 조 점수 합산 · 마지막에 종합 우승 조 발표</span></div>
+            <div class="fb3"><b>📣 진행 팁</b><span>큰 화면은 진행자 PC, 참가자는 각자 폰으로 입장</span></div>
           </div>
         </section>
 

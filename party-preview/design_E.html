@@ -21,14 +21,14 @@ body{
   min-height:100vh;padding-bottom:24px;position:relative;overflow-x:hidden;
 }
 body:before{ /* track */
-  content:"";position:fixed;left:-20%;right:-20%;bottom:-160px;height:430px;border-radius:52% 52% 0 0;
+  content:"";position:fixed;left:-20%;right:-20%;bottom:-210px;height:320px;border-radius:52% 52% 0 0;
   background:
     repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 3px, transparent 3px 96px),
     linear-gradient(180deg,#E4572E 0%, #D9481F 100%);
   opacity:.92;transform:rotate(-1.2deg);
 }
 body:after{
-  content:"";position:fixed;left:-20%;right:-20%;bottom:236px;height:16px;background:#FFF;opacity:.75;transform:rotate(-1.2deg);
+  content:"";position:fixed;left:-20%;right:-20%;bottom:96px;height:14px;background:#FFF;opacity:.75;transform:rotate(-1.2deg);
 }
 .wrap{max-width:1620px;margin:0 auto;padding:0 24px;position:relative;z-index:4}
 
@@ -107,6 +107,11 @@ body:after{
 .qcode .u{font-size:9px;color:#7B96B8;font-weight:600;word-break:break-all;line-height:1.4;margin-top:3px}
 .enter{margin-top:10px;background:#22374F;border:1px dashed #3D5B7C;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800;color:#B9CEE4}
 
+.course{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.course .cs{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 20px -20px rgba(16,27,43,.5)}
+.course .cs b{font-family:'Black Han Sans',sans-serif;font-size:12px;color:#fff;background:var(--track);border-radius:5px;padding:1px 7px;width:max-content;margin-bottom:3px}
+.course .cs span{font-family:'Black Han Sans',sans-serif;font-size:15px}
+.course .cs em{font-style:normal;font-size:11.5px;font-weight:700;color:#5C718C}
 .score .row{display:grid;grid-template-columns:22px 1fr 42px;gap:8px;align-items:center;font-size:12px;font-weight:700;color:#C9D9EC;padding:5px 4px;border-radius:6px}
 .score .row .rk{font-family:'Black Han Sans',sans-serif;font-size:13px;color:#7B96B8;text-align:center}
 .score .row .tm{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden}
@@ -140,7 +145,7 @@ body:after{
       <div>
         <div class="sb-lab">NOW PLAYING · EVENT 01</div>
         <div class="sb-game">
-          <div class="em">🪢</div>
+          <div class="em">🤼</div>
           <div>
             <b>단체 줄다리기</b>
             <span>12개 조 대항 · 조원 전원 연타</span>
@@ -167,7 +172,7 @@ body:after{
     <section>
       <div class="secbar"><h2>9종 경기 종목</h2><span class="pill">2팀 ~ 15팀</span><span class="r">종목을 고르면 참가자 폰이 자동으로 바뀝니다</span></div>
       <div class="events">
-        <div class="ev t on"><div class="en">01</div><div class="ei">🪢</div><div class="kind">TEAM EVENT</div><h3>단체 줄다리기</h3><p>조 대항 연타 대결 · 20초</p><span class="now">NOW</span></div>
+        <div class="ev t on"><div class="en">01</div><div class="ei">🤼</div><div class="kind">TEAM EVENT</div><h3>단체 줄다리기</h3><p>조 대항 연타 대결 · 20초</p><span class="now">NOW</span></div>
         <div class="ev t"><div class="en">02</div><div class="ei">🎊</div><div class="kind">TEAM EVENT</div><h3>박 터뜨리기</h3><p>콩주머니로 상대 박 터뜨리기 · 50초</p></div>
         <div class="ev s"><div class="en">03</div><div class="ei">🏃</div><div class="kind">INDIVIDUAL</div><h3>100미터 달리기</h3><p>왼발·오른발 번갈아 터치</p></div>
         <div class="ev s"><div class="en">04</div><div class="ei">🚧</div><div class="kind">INDIVIDUAL</div><h3>110m 허들</h3><p>타이밍 맞춰 점프</p></div>
@@ -178,13 +183,11 @@ body:after{
         <div class="ev s"><div class="en">09</div><div class="ei">🔮</div><div class="kind">INDIVIDUAL</div><h3>행운권 구슬 추첨</h3><p>7단계 대장정 · 행운 레이스</p></div>
       </div>
 
-      <div class="secbar" style="margin-top:16px"><h2>경기 진행</h2><span class="r">몸풀기(팀전) → 개인 도전 → 마무리 추첨</span></div>
-      <div class="trackline" style="height:86px;border-radius:14px;background:linear-gradient(180deg,#F4F9FF,#fff);border:1px solid var(--line);position:relative;overflow:hidden">
-        <div style="position:absolute;left:0;right:0;bottom:16px;height:6px;background:repeating-linear-gradient(90deg,#E4572E 0 18px, #fff 18px 36px);opacity:.55"></div>
-        <div style="position:absolute;left:18px;top:16px;font-size:12px;font-weight:900;color:#4E6482">🏁 이번 타임 코스 : 줄다리기 → 박 터뜨리기 → 개인전 5종 → 두더지 → 구슬 추첨</div>
-        <div style="position:absolute;left:18px;bottom:30px;font-size:22px">🏃‍♂️</div>
-        <div style="position:absolute;left:46%;bottom:30px;font-size:22px">🏃‍♀️</div>
-        <div style="position:absolute;right:20px;bottom:28px;font-size:24px">🏆</div>
+      <div class="secbar" style="margin-top:16px"><h2>이번 타임 코스</h2><span class="r">몸풀기(팀전) → 개인 도전 → 마무리 추첨</span></div>
+      <div class="course">
+        <div class="cs"><b>1</b><span>몸풀기 · 팀전 2종</span><em>줄다리기 · 박 터뜨리기</em></div>
+        <div class="cs"><b>2</b><span>개인 도전 5종</span><em>달리기 · 허들 · 수영 · 사격 · 10초</em></div>
+        <div class="cs"><b>3</b><span>마무리 한 판</span><em>두더지 · 행운권 구슬 추첨</em></div>
       </div>
     </section>
 
