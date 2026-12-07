@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안 B · 캠프 워밍업 보드 — 한국심리연구원</title>
+<style>
+  :root{
+    --coral:#F06449; --coral-d:#D84A2E; --coral-50:#FFEAE3;
+    --blue:#2563EB; --blue-d:#1B4BC4; --blue-50:#E7F0FF;
+    --cream:#FFF7F0; --ink:#23204A; --ink-2:#5B5878; --ink-3:#8D89A6;
+    --line:#EADFD6;
+    --teal:#12A594; --sun:#F5B524; --grape:#7A5AF8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(620px 320px at 94% -6%, #FFE0D4 0%, rgba(255,224,212,0) 65%),
+      radial-gradient(560px 300px at 4% 8%, #E6EFFF 0%, rgba(230,239,255,0) 62%),
+      var(--cream);
+    color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;padding-bottom:26px;
+  }
+  .wrap{max-width:1640px;margin:0 auto;padding:0 26px}
+  /* top bar */
+  .top{display:flex;align-items:center;gap:18px;padding:16px 0 14px}
+  .brand{background:#fff;border:3px solid #fff;border-radius:20px;padding:10px 18px;box-shadow:0 10px 24px -20px rgba(35,32,74,.55);display:flex;align-items:center}
+  .brand img{height:40px;display:block}
+  .titlebox{display:flex;flex-direction:column;gap:2px;margin-left:4px}
+  .titlebox .t{font-size:26px;font-weight:900;letter-spacing:-.035em}
+  .titlebox .t em{font-style:normal;color:var(--coral)}
+  .titlebox .s{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--ink-3)}
+  .spacer{flex:1}
+  .sticker{background:#fff;border:2px solid var(--line);border-radius:16px;padding:9px 14px;font-weight:900;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+  .sticker.c{background:#FFF0EA;border-color:#FFD2C5;color:var(--coral-d)}
+  .sticker.b{background:var(--blue-50);border-color:#CADCFB;color:var(--blue-d)}
+  .round{width:44px;height:44px;border-radius:14px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:16px}
+
+  /* layout */
+  .board{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:18px;margin-top:4px}
+
+  /* hero coral */
+  .hero{border-radius:30px;background:linear-gradient(150deg,#F06449,#F4795F 55%,#EE5B3C);padding:26px 28px;color:#fff;position:relative;overflow:hidden;box-shadow:0 22px 40px -34px rgba(216,74,46,.9)}
+  .hero:before{content:"";position:absolute;right:-70px;bottom:-100px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .hero:after{content:"";position:absolute;right:90px;top:-60px;width:150px;height:150px;border-radius:44px;transform:rotate(18deg);background:rgba(255,255,255,.10)}
+  .hrow{display:flex;align-items:center;gap:20px;position:relative;z-index:2}
+  .hemoji{width:96px;height:96px;flex:none;border-radius:28px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.34);display:grid;place-items:center;font-size:48px}
+  .hero .lbl{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.34);border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:900;letter-spacing:.04em}
+  .hero h1{font-size:40px;font-weight:900;letter-spacing:-.04em;margin:10px 0 6px}
+  .hero p{font-size:14.5px;font-weight:700;color:#FFE7DF;line-height:1.5;max-width:560px}
+  .chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800}
+  .cta{display:flex;flex-direction:column;gap:9px;margin-left:auto;flex:none}
+  .btn{border:0;font-family:inherit;font-weight:900;cursor:pointer;border-radius:16px}
+  .btn.go{background:#23204A;color:#fff;font-size:18px;padding:0 30px;height:62px;box-shadow:0 16px 26px -18px rgba(23,20,58,.9)}
+  .btn.again{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.34);color:#fff;font-size:13.5px;height:44px;padding:0 18px}
+
+  /* games */
+  .secline{display:flex;align-items:center;gap:10px;margin:20px 6px 11px}
+  .secline h2{font-size:18px;font-weight:900;letter-spacing:-.02em}
+  .secline .n{background:#23204A;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px}
+  .secline .r{margin-left:auto;font-size:12px;font-weight:800;color:var(--ink-3)}
+  .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .g{border-radius:22px;padding:15px 15px 14px;min-height:126px;display:flex;flex-direction:column;gap:8px;position:relative;border:2px solid transparent}
+  .g .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.72)}
+  .g h3{font-size:16px;font-weight:900;letter-spacing:-.02em;margin-top:auto}
+  .g p{font-size:11.5px;font-weight:800;color:var(--ink-2);opacity:.85}
+  .g .tag{position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:900;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.8);color:var(--ink)}
+  .c1{background:#FFE6DC} .c2{background:#E4EEFF} .c3{background:#FFF1CF}
+  .c4{background:#E2F6F1} .c5{background:#EEE7FF} .c6{background:#FFE9EF}
+  .g.on{border-color:#23204A;box-shadow:0 16px 26px -22px rgba(35,32,74,.9)}
+  .g.on:after{content:"지금 이거!";position:absolute;left:15px;bottom:12px;background:#23204A;color:#fff;font-size:10px;font-weight:900;padding:3px 8px;border-radius:8px}
+
+  /* right rail */
+  .rail{display:flex;flex-direction:column;gap:16px}
+  .card{border-radius:26px;background:#fff;border:2px solid #F1E6DD;box-shadow:0 16px 30px -30px rgba(35,32,74,.6);padding:18px 18px 16px}
+  .card h2{font-size:15.5px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .card h2 .sub{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--ink-3)}
+  /* QR */
+  .qrow{display:flex;gap:14px;align-items:center;margin-top:12px}
+  .qrbox{width:126px;height:126px;border-radius:18px;background:#fff;border:2px solid #F0E4DA;padding:8px;flex:none}
+  .qrbox img{width:100%;height:100%;display:block;border-radius:12px}
+  .qinfo .k{font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--ink-3)}
+  .qinfo .v{font-size:38px;font-weight:900;letter-spacing:.14em;color:var(--coral);line-height:1.1}
+  .qinfo .u{font-size:10.5px;font-weight:700;color:var(--ink-3);word-break:break-all;line-height:1.4;margin-top:4px}
+  .scanbar{margin-top:12px;background:#FFF3ED;border:2px dashed #FFC9B9;border-radius:14px;padding:9px 12px;font-size:11.5px;font-weight:900;color:var(--coral-d);display:flex;align-items:center;gap:8px}
+
+  /* teams */
+  .teams h2{margin-bottom:10px}
+  .seg{display:flex;gap:5px;background:#FAF2EC;border-radius:14px;padding:5px;margin-bottom:12px}
+  .seg span{flex:1;text-align:center;font-size:11.5px;font-weight:900;color:var(--ink-3);padding:6px 0;border-radius:10px}
+  .seg span.on{background:#F06449;color:#fff}
+  .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .t{background:#FCF8F4;border:2px solid #F3E8DF;border-radius:14px;padding:8px 9px}
+  .t .h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900}
+  .t .h i{width:9px;height:9px;border-radius:3px}
+  .t .m{display:flex;gap:3px;margin-top:7px}
+  .t .m b{width:10px;height:10px;border-radius:50%;background:#EDE4DC}
+  .t .m b.f{background:#B9C9E6}
+  .t .m b.me{background:var(--coral)}
+  .t.done{background:#EFF5FF;border-color:#CFDFF7}
+  .bots{display:flex;gap:8px;margin-top:12px}
+  .bots div{flex:1;text-align:center;font-size:12px;font-weight:900;color:var(--blue-d);background:var(--blue-50);border:2px dashed #C6D9F9;border-radius:12px;padding:8px 0}
+  .foot{margin-top:16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;color:#A9A4BC}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><img src="logo-full.png" alt="한국심리연구원"></div>
+    <div class="titlebox">
+      <div class="t">중간 타임, <em>팀으로 붙자!</em></div>
+      <div class="s">한국심리연구원 · 팀 협업 미니게임 보드</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="sticker b">📱 QR로 바로 입장</div>
+    <div class="sticker c">🔥 60명 함께</div>
+    <div class="sticker">개인전 ↔ 팀전 2~15팀</div>
+    <div class="round">🔊</div>
+  </div>
+
+  <div class="board">
+    <section>
+      <div class="hero">
+        <div class="hrow">
+          <div class="hemoji">🪢</div>
+          <div>
+            <span class="lbl">● 지금 이 종목 · 01번</span>
+            <h1>단체 줄다리기</h1>
+            <p>조원 모두가 스마트폰을 두드려 상대 조를 끌어내리는 20초 승부! 우리 조 호흡을 먼저 맞춰 보세요.</p>
+            <div class="chips">
+              <span class="chip">팀전 · 12개 조</span>
+              <span class="chip">⏱ 20초</span>
+              <span class="chip">🟢 60명 접속</span>
+              <span class="chip">🎵 효과음 켜짐</span>
+            </div>
+          </div>
+          <div class="cta">
+            <button class="btn go">▶ 게임 시작</button>
+            <button class="btn again">↻ 같은 게임 다시</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="secline">
+        <h2>9종 미니게임</h2><span class="n">전체 라인업</span>
+        <span class="r">고른 종목은 참가자 폰에 자동으로 뜹니다</span>
+      </div>
+      <div class="games">
+        <div class="g c1 on"><span class="tag">팀전</span><div class="ic">🪢</div><h3>단체 줄다리기</h3><p>조 대항 연타 대결</p></div>
+        <div class="g c2"><span class="tag">팀전</span><div class="ic">🎊</div><h3>박 터뜨리기</h3><p>콩주머니를 던져 상대 박 터뜨리기</p></div>
+        <div class="g c3"><span class="tag">개인전</span><div class="ic">🏃</div><h3>100미터 달리기</h3><p>왼발·오른발 번갈아 터치</p></div>
+        <div class="g c4"><span class="tag">개인전</span><div class="ic">🚧</div><h3>110m 허들</h3><p>타이밍 맞춰 점프</p></div>
+        <div class="g c5"><span class="tag">개인전</span><div class="ic">🏊</div><h3>수영</h3><p>스트로크 · 호흡 조절</p></div>
+        <div class="g c6"><span class="tag">개인전</span><div class="ic">🔨</div><h3>두더지 게임</h3><p>두더지 +10 · 폭탄 −20</p></div>
+        <div class="g c2"><span class="tag">개인전</span><div class="ic">🎯</div><h3>10미터 권총 사격</h3><p>만점 10.9점 × 5발</p></div>
+        <div class="g c3"><span class="tag">개인전</span><div class="ic">⏱️</div><h3>10초를 맞춰라</h3><p>10.00초에 STOP</p></div>
+        <div class="g c5"><span class="tag">개인전</span><div class="ic">🔮</div><h3>행운권 구슬 추첨</h3><p>7단계 대장정</p></div>
+      </div>
+    </section>
+
+    <aside class="rail">
+      <div class="card">
+        <h2>📱 스마트폰으로 입장 <span class="sub">인원 제한 없음</span></h2>
+        <div class="qrow">
+          <div class="qrbox"><img src="qr.png" alt="입장 QR"></div>
+          <div class="qinfo">
+            <div class="k">입장 코드</div>
+            <div class="v">YNU2</div>
+            <div class="u">sjieun940606-cyber.github.io/class-minigame/party-games/?room=YNU2</div>
+          </div>
+        </div>
+        <div class="scanbar">📷 카메라로 QR을 찍으면 앱 설치 없이 바로 입장</div>
+      </div>
+
+      <div class="card teams">
+        <h2>🤝 조 현황 <span class="sub">56 / 60명 · 12개 조</span></h2>
+        <div class="seg"><span>2</span><span>3</span><span>4</span><span>5</span><span>8</span><span>12</span><span class="on">15팀</span></div>
+        <div class="tgrid">
+          <div class="t done"><div class="h"><i style="background:#2E74B5"></i>1조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b class="me"></b></div></div>
+          <div class="t done"><div class="h"><i style="background:#F06449"></i>2조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b></div></div>
+          <div class="t done"><div class="h"><i style="background:#12A594"></i>3조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b></b><b></b></div></div>
+          <div class="t done"><div class="h"><i style="background:#7A5AF8"></i>4조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b></div></div>
+          <div class="t done"><div class="h"><i style="background:#E2A03F"></i>5조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b></b><b></b></div></div>
+          <div class="t done"><div class="h"><i style="background:#2E74B5"></i>6조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b></div></div>
+          <div class="t done"><div class="h"><i style="background:#F06449"></i>7조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b></b></div></div>
+          <div class="t done"><div class="h"><i style="background:#12A594"></i>8조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b></b></div></div>
+          <div class="t done"><div class="h"><i style="background:#7A5AF8"></i>9조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b></b><b></b></div></div>
+          <div class="t"><div class="h"><i style="background:#E2A03F"></i>10조</div><div class="m"><b class="f"></b><b class="f"></b><b class="f"></b><b></b><b></b></div></div>
+          <div class="t"><div class="h"><i style="background:#2E74B5"></i>11조</div><div class="m"><b class="f"></b><b class="f"></b><b></b><b></b><b></b></div></div>
+          <div class="t"><div class="h"><i style="background:#F06449"></i>12조</div><div class="m"><b class="f"></b><b class="f"></b><b></b><b></b><b></b></div></div>
+        </div>
+        <div class="bots"><div>+ 봇 1명</div><div>+ 5명</div><div>봇 리허설</div></div>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>
