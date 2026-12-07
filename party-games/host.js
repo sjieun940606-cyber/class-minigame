@@ -110,7 +110,7 @@
     for (var i = 0; i < n; i++) {
       var id = 'bot' + (Date.now() % 100000) + '_' + i;
       var p = {
-        id: id, name: '봇' + (KP.rint(1, 99)), team: autoTeam(), idx: H.idxSeq++, bot: true,
+        id: id, name: '봇' + (++H.botSeq), team: autoTeam(), idx: H.idxSeq++, bot: true,
         skill: KP.rand(0.8, 1.35), sc: 0, g: {}, lastSeen: Date.now()
       };
       H.players.set(id, p); H.order.push(id);
