@@ -338,7 +338,7 @@
     var r = H.result;
     H.net.pub(H.net.dnTopic, {
       t: 'res', g: H.game, mode: r.mode, name: H.engine.name, unit: H.engine.unit,
-      rows: r.rows.slice(0, 40).map(function (x) { return [x.name, x.team, x.score, x.label || '']; }),
+      rows: r.rows.slice(0, 120).map(function (x) { return [x.name, x.team, x.score, x.label || '']; }),
       trows: r.trows.map(function (x) { return [x.name, x.team, x.score, x.label || '']; }),
       tc: H.teamCount
     });
