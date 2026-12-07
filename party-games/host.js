@@ -247,6 +247,10 @@
   /* ---------- 결과 렌더 ---------- */
   function renderResult() {
     var r = H.result, mode = r.mode;
+    if (H.engine && (H.engine.id === 'run' || H.engine.id === 'hurdle' || H.engine.id === 'swim')) {
+      r.rows.forEach(function (x) { if (x.finT) x.label = x.finT.toFixed(1) + '초'; });
+      r.rows.sort(function (a, b) { return (b.score - a.score) || ((a.finT || 99) - (b.finT || 99)); });
+    }
     $('#resRound').textContent = '종목 ' + ('0' + (H.game + 1)).slice(-2) + ' · ' + H.engine.name;
     $('#resTitle').textContent = H.engine.name + ' 결과';
     var top = r.rows.slice(0, 3);
@@ -385,7 +389,7 @@
     var g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, rect.width, rect.height);
-    var LW = 1600, LH = 900, sc = Math.min(rect.width / LW, rect.height / LH);
+    var LW = 1600, LH = Math.round(KP.clamp(1600 * rect.height / rect.width, 620, 1000)), sc = Math.min(rect.width / LW, rect.height / LH);
     var ox = (rect.width - LW * sc) / 2, oy = (rect.height - LH * sc) / 2;
     g.save(); g.translate(ox, oy); g.scale(sc, sc);
     if (H.phase === 'lobby') drawLobbyStage(g, LW, LH);
