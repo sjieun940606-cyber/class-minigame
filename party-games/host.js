@@ -10,6 +10,14 @@
   };
   window.KP_HOST = H;
 
+  H.list = function () {
+    var arr = [];
+    H.players.forEach(function (p) { arr.push(p); });
+    var asc = H.engine && H.engine.rankBy === 'asc';
+    arr.sort(function (a, b) { return asc ? ((a.sc || 0) - (b.sc || 0)) : ((b.sc || 0) - (a.sc || 0)); });
+    return arr;
+  };
+
   function isHostMode() {
     var q = new URLSearchParams(location.search);
     return q.get('host') === '1' || !q.get('room');
@@ -362,7 +370,7 @@
   function updatePlayHud() {
     var g = KP.games()[H.game];
     var left = Math.max(0, g.dur - H.elapsed);
-    $('#playTimer').textContent = (H.phase === 'count') ? H.countT.toFixed(1) : left.toFixed(1);
+    $('#playTimer').textContent = (H.phase === 'count') ? Math.max(0, H.countT).toFixed(1) : left.toFixed(1);
     $('#playTimerBar').style.width = Math.max(0, Math.min(100, (H.phase === 'count' ? 100 : left / g.dur * 100))) + '%';
   }
   function drawStage() {
