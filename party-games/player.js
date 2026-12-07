@@ -78,6 +78,7 @@
 
   function onMsg(m) {
     if (m.t === 'ok') {
+      var wasJoined = P.joined;
       P.joined = true; P.idx = m.idx; P.team = m.team; P.tc = m.tc;
       if (joinTimer) { clearInterval(joinTimer); joinTimer = null; }
       if (!P.keepTimer) P.keepTimer = setInterval(sendJoin, 8000);
@@ -86,10 +87,7 @@
       $('#pMeName2').textContent = P.name;
       $('#pMeName3').textContent = P.name;
       applyTeam();
-      if (m.cd > 0) { showLobby(); }
-      else if (m.ph === 'play' || m.ph === 'result') { /* 스냅샷 대기 */ showLobby(); }
-      else showLobby();
-      KP.SND.ok(); KP.vibrate(20);
+      if (!wasJoined) { showLobby(); KP.SND.ok(); KP.vibrate(20); }
     } else if (m.t === 'st') {
       P.snap = m; P.tc = m.tc || P.tc;
       if (typeof m.g === 'number' && m.g !== P.g) P.g = m.g;
