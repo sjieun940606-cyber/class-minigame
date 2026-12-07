@@ -173,6 +173,51 @@
       txt(g, '콩주머니를 위로 획! (방향이 어긋나면 빗나감)', 44, 82, 20, '#6C7C99', 'left');
       for (var i = 0; i < tc; i++) {
         var c = i % cols, r = Math.floor(i / cols);
+        var x = 40 + c * cw + cw / 2, yTop = 118 + r * chh;
+        var hp = e.hp[i];
+        var s = Math.min(cw * 0.20, chh * 0.27, 116) * (0.92 + hp / 520);
+        var y = yTop + chh * 0.52;
+        txt(g, (i + 1) + '조', x, yTop + 16, Math.min(24, chh * 0.13), C[i % C.length], 'center', 700);
+        g.save(); g.translate(x, y);
+        if (e.flash[i] > 0) g.rotate(Math.sin(e.flash[i] * 60) * 0.07);
+        g.fillStyle = hp > 50 ? '#E8B071' : '#C98A55';
+        g.strokeStyle = '#16233F'; g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(-s * 0.55, -s * 0.9);
+        g.bezierCurveTo(-s * 1.05, -s * 0.35, -s * 0.92, s * 0.85, 0, s * 0.95);
+        g.bezierCurveTo(s * 0.92, s * 0.85, s * 1.05, -s * 0.35, s * 0.55, -s * 0.9);
+        g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = '#B97A3F'; g.strokeStyle = '#16233F'; g.lineWidth = 4;
+        rr(g, -s * 0.58, -s * 1.0, s * 1.16, s * 0.22, s * 0.09); g.fill(); g.stroke();
+        if (hp < 72) {
+          g.strokeStyle = '#6B3A17'; g.lineWidth = 4; g.lineJoin = 'round';
+          g.beginPath(); g.moveTo(-s * 0.32, -s * 0.58); g.lineTo(-s * 0.1, -s * 0.3); g.lineTo(-s * 0.28, -s * 0.06); g.lineTo(-s * 0.06, s * 0.18); g.stroke();
+          if (hp < 40) {
+            g.beginPath(); g.moveTo(s * 0.3, -s * 0.6); g.lineTo(s * 0.08, -s * 0.26); g.lineTo(s * 0.3, 0); g.stroke();
+            g.beginPath(); g.moveTo(0, s * 0.14); g.lineTo(s * 0.22, s * 0.36); g.stroke();
+          }
+        }
+        if (hp <= 0) txt(g, '💥', 0, 0, s * 1.5, '#fff', 'center');
+        g.restore();
+        var bw = Math.min(cw * 0.66, 190), bh = 18, by = yTop + chh - 44;
+        g.fillStyle = '#fff'; g.strokeStyle = '#16233F'; g.lineWidth = 3;
+        rr(g, x - bw / 2, by, bw, bh, bh / 2); g.fill(); g.stroke();
+        if (hp > 0) { g.fillStyle = C[i % C.length]; rr(g, x - bw / 2 + 3, by + 3, (bw - 6) * hp / 100, bh - 6, (bh - 6) / 2); g.fill(); }
+        txt(g, hp <= 0 ? '터짐' : hp + '%', x + bw / 2 - 8, by + bh / 2, 15, '#16233F', 'right', 700);
+      }
+      e.bombs.forEach(function (b) { b.t += dt; });
+      e.bombs = e.bombs.filter(function (b) { return b.t < 1.2; });
+    },
+    draw: function (H, g, W, Hh) {
+      bg(g, W, Hh);
+      var e = H.eng, tc = H.teamCount;
+      var cols = tc <= 3 ? tc : (tc <= 8 ? 4 : 5);
+      var rows = Math.ceil(tc / cols);
+      var cw = (W - 80) / cols, chh = (Hh - 130) / rows;
+      txt(g, '상대 조의 박을 터뜨려라!', 44, 44, 30, '#16233F', 'left', 700);
+      txt(g, '콩주머니를 위로 획! (방향이 어긋나면 빗나감)', 44, 82, 20, '#6C7C99', 'left');
+      for (var i = 0; i < tc; i++) {
+        var c = i % cols, r = Math.floor(i / cols);
         var x = 40 + c * cw + cw / 2, y = 120 + r * chh + chh / 2;
         var hp = e.hp[i];
         var s = Math.min(cw * 0.22, (chh - 78) * 0.30, 132) * (0.9 + hp / 500);
@@ -211,8 +256,9 @@
         var tx = 40 + tgtC * cw + cw / 2, ty = 120 + tgtR * chh + chh / 2;
         var sx = tx + (b.to - b.from) * 34, sy = Hh + 30;
         var bx2 = sx + (tx - sx) * t, by2 = sy + (ty - sy) * t - Math.sin(t * Math.PI) * 200;
-        g.fillStyle = '#F06449'; g.strokeStyle = '#16233F'; g.lineWidth = 3;
-        g.beginPath(); g.arc(bx2, by2, 13, 0, 7); g.fill(); g.stroke();
+        if (t > 0.86) return;
+        g.fillStyle = '#F06449'; g.strokeStyle = '#16233F'; g.lineWidth = 2.5;
+        g.beginPath(); g.arc(bx2, by2, 9, 0, 7); g.fill(); g.stroke();
       });
     },
     result: function (H) {
