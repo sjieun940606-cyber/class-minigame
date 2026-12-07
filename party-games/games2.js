@@ -78,8 +78,8 @@
       if (g.nextAt == null) g.nextAt = t + KP.rand(0.2, 1.0);
       if (t >= g.nextAt && !g.act) {
         var r = Math.random(), type = r < 0.70 ? 'mole' : (r < 0.84 ? 'bomb' : 'dog');
-        g.act = { cell: KP.rint(0, 8), type: type, until: t + (type === 'mole' ? 1.25 : 1.0) };
-        g.nextAt = t + KP.rand(0.85, 1.4);
+        g.act = { cell: KP.rint(0, 8), type: type, until: t + (type === 'mole' ? 1.7 : 1.3) };
+        g.nextAt = t + KP.rand(1.0, 1.6);
       }
       if (g.act && g.act.until <= t) g.act = null;
     },

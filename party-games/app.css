@@ -67,13 +67,13 @@ input,select,button{font-family:inherit}
 .hero{overflow:hidden;padding:0;position:relative}
 .hero-top{height:10px;background:repeating-linear-gradient(90deg,var(--coral) 0 30px, var(--sun) 30px 60px, var(--mint) 60px 90px, var(--blue) 90px 120px)}
 .hero-in{display:flex;align-items:center;gap:22px;padding:18px 24px}
-.mascot{width:116px;height:116px;flex:none;border-radius:30px;background:linear-gradient(160deg,#FFE9A3,#FFC93C);
-  border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);display:grid;place-items:center;font-size:58px;position:relative}
+.mascot{width:106px;height:106px;flex:none;border-radius:30px;background:linear-gradient(160deg,#FFE9A3,#FFC93C);
+  border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);display:grid;place-items:center;font-size:54px;position:relative}
 .mascot:after{content:"";position:absolute;inset:9px;border:2px dashed rgba(22,35,63,.22);border-radius:22px}
 .hero-txt{flex:1;min-width:0}
 .newtag{display:inline-flex;align-items:center;gap:7px;background:var(--coral);color:#fff;border:3px solid var(--ink);
   border-radius:999px;padding:4px 14px;font-size:15.5px;box-shadow:0 3px 0 var(--ink)}
-.hero h1{font-family:'Black Han Sans',sans-serif;font-size:50px;line-height:1.02;margin:8px 0 8px;letter-spacing:-.015em}
+.hero h1{font-family:'Black Han Sans',sans-serif;font-size:46px;line-height:1.02;margin:8px 0 8px;letter-spacing:-.015em}
 .bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:9px 14px;
   font-size:17px;color:var(--ink2);max-width:640px;box-shadow:0 3px 0 rgba(22,35,63,.16)}
 .bubble:before{content:"";position:absolute;left:26px;top:-12px;width:17px;height:17px;background:#fff;
@@ -91,7 +91,7 @@ input,select,button{font-family:inherit}
 
 .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .g{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);
-  padding:13px 16px 13px;position:relative;overflow:hidden;min-height:132px;display:flex;flex-direction:column;gap:5px;
+  padding:12px 15px 12px;position:relative;overflow:hidden;min-height:124px;display:flex;flex-direction:column;gap:5px;
   text-align:left;color:inherit;transition:transform .07s}
 .g:active{transform:translateY(3px)}
 .g .topline{height:8px;position:absolute;left:0;right:0;top:0}
