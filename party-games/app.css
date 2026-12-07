@@ -248,11 +248,11 @@ select.p-input{appearance:none;background-image:linear-gradient(45deg,transparen
 .p-hud{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
 .p-team{font-family:'Black Han Sans',sans-serif;font-size:17px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:5px 13px}
 .p-time{margin-left:auto;font-family:'Black Han Sans',sans-serif;font-size:28px;color:var(--coral-d)}
-.p-stage{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.p-stage{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;max-height:72vh}
 
 /* 플레이어 게임 공통 조각 */
 .pg-note{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 13px;font-size:16px;box-shadow:0 4px 0 var(--ink)}
-.pg-big{width:100%;border:3px solid var(--ink);border-radius:26px;box-shadow:0 9px 0 var(--ink);
+.pg-big{width:100%;max-height:46vh;border:3px solid var(--ink);border-radius:26px;box-shadow:0 9px 0 var(--ink);
   font-family:'Black Han Sans',sans-serif;font-size:40px;color:#fff;padding:0;display:grid;place-items:center;
   background:linear-gradient(180deg,#FF8A63,#F06449);text-shadow:0 3px 0 rgba(0,0,0,.22);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .pg-big:active{transform:translateY(5px);box-shadow:0 4px 0 var(--ink)}
