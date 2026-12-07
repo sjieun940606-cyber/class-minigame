@@ -368,7 +368,7 @@
       var eng = H.engine;
       H.players.forEach(function (p) { if (p.bot && eng.bot) eng.bot(H, p, dt); });
       if (eng.tick) eng.tick(H, dt);
-      if (H.elapsed >= H.dur) endGame();
+      if (H.elapsed >= H.dur || H.earlyEnd) { H.earlyEnd = false; endGame(); }
       updatePlayHud();
     }
     drawStage();

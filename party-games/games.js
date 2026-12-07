@@ -162,6 +162,7 @@
       for (var i = 0; i < e.flash.length; i++) e.flash[i] = Math.max(0, e.flash[i] - dt);
       e.bombs.forEach(function (b) { b.t += dt; });
       e.bombs = e.bombs.filter(function (b) { return b.t < 1.2; });
+      if (e.hp.some(function (v) { return v <= 0; })) { H.earlyEnd = true; }
     },
     draw: function (H, g, W, Hh) {
       bg(g, W, Hh);
@@ -207,6 +208,7 @@
       }
       e.bombs.forEach(function (b) { b.t += dt; });
       e.bombs = e.bombs.filter(function (b) { return b.t < 1.2; });
+      if (e.hp.some(function (v) { return v <= 0; })) { H.earlyEnd = true; }
     },
     draw: function (H, g, W, Hh) {
       bg(g, W, Hh);
@@ -262,8 +264,12 @@
       });
     },
     result: function (H) {
-      var e = H.eng, tc = H.teamCount, rows = [];
-      for (var i = 0; i < tc; i++) rows.push({ name: (i + 1) + '조', team: i, score: 100 - e.hp[i], label: (e.hp[i] === 0 ? '💥 터짐' : '남은 ' + e.hp[i] + '%') });
+      var e = H.eng, tc = H.teamCount, rows = [], dmg = new Array(tc).fill(0);
+      H.players.forEach(function (p) { if (p.team >= 0) dmg[p.team] += (p.sc || 0); });
+      for (var i = 0; i < tc; i++) {
+        var st = e.hp[i] === 0 ? '💥 박 터짐' : '내 박 ' + e.hp[i] + '%';
+        rows.push({ name: (i + 1) + '조', team: i, score: Math.round(dmg[i]), label: Math.round(dmg[i]) + '점 · ' + st });
+      }
       rows.sort(function (a, b) { return b.score - a.score; });
       return { mode: 'team', rows: rows };
     }
