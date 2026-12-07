@@ -21,8 +21,8 @@
         <div class="v">팀 협업 미니게임 아레나</div>
       </div>
       <div class="spacer"></div>
-      <span class="badge" id="hdPeople">👥 0명 참여</span>
-      <span class="badge coral" id="hdTeams">🤝 2팀</span>
+      <span class="badge b" id="hdPeople">👥 0명 참여</span>
+      <span class="badge c" id="hdTeams">🤝 2팀</span>
       <button class="icobtn" id="btnSound" title="효과음">🔊</button>
       <div class="volwrap"><input type="range" id="volRange" min="0" max="100" value="55"><span>소리</span></div>
       <button class="icobtn" id="btnFull" title="전체 화면">⛶</button>
@@ -30,64 +30,65 @@
   </header>
 
   <main class="wrap">
-    <!-- lobby -->
+    <!-- 로비 -->
     <section class="view" data-view="lobby">
       <div class="lobby-grid">
         <div class="left">
-          <div class="card hero" id="heroCard">
-            <div class="em" id="heroEmoji">🪢</div>
-            <div class="txt">
-              <div class="eyebrow"><span class="dot"></span><span id="heroEyebrow">지금 진행할 종목 · 1번</span></div>
-              <h1 id="heroTitle">단체 줄다리기</h1>
-              <p id="heroDesc">조원 모두가 스마트폰을 두드려 상대 조를 끌어내리는 20초 승부!</p>
-              <div class="meta" id="heroMeta"></div>
-            </div>
-            <div class="actions">
-              <button class="btn start" id="btnStart">▶ 게임 시작</button>
-              <button class="btn next" id="btnReset">↻ 준비 상태로</button>
+          <div class="panel hero" id="heroCard">
+            <div class="hero-top"></div>
+            <div class="hero-in">
+              <div class="mascot" id="heroEmoji">🤼</div>
+              <div class="hero-txt">
+                <span class="newtag" id="heroEyebrow">지금 진행할 종목 · 01번</span>
+                <h1 id="heroTitle">단체 줄다리기</h1>
+                <div class="bubble" id="heroDesc">조원 모두가 스마트폰을 두드려 상대 조를 끌어내리는 20초 승부!</div>
+                <div class="chips" id="heroMeta"></div>
+              </div>
+              <div class="hero-act">
+                <button class="btn3d play" id="btnStart">▶ 게임 시작!</button>
+                <button class="btn3d again" id="btnReset">↻ 준비 상태로</button>
+              </div>
             </div>
           </div>
 
-          <div class="sec-head">
-            <h2>9종 미니게임</h2><span class="cnt">2팀 ~ 15팀</span>
-            <span class="right">종목을 고르면 참가자 화면이 자동으로 바뀝니다</span>
+          <div class="sechead">
+            <h2>9종 미니게임</h2><span class="num">2팀 ~ 15팀</span>
+            <span class="r">종목을 고르면 참가자 화면이 자동으로 바뀝니다</span>
           </div>
           <div class="games" id="gameGrid"></div>
         </div>
 
         <aside class="rail">
-          <div class="card qr">
-            <div class="qr-head"><h2>📱 스마트폰으로 입장</h2><span>인원 제한 없음</span></div>
-            <div class="qr-body">
-              <div class="qr-img" id="qrBox"></div>
-              <div class="qr-code">
+          <div class="panel qcard">
+            <div class="qh"><h2>📱 스마트폰으로 입장</h2><span>인원 제한 없음</span></div>
+            <div class="qbody">
+              <div class="qimg" id="qrBox"></div>
+              <div class="qc">
                 <div class="k">입장 코드</div>
                 <div class="v" id="roomCode">----</div>
-                <div class="url" id="joinUrl">-</div>
+                <div class="u" id="joinUrl">-</div>
               </div>
             </div>
-            <div class="qr-note">카메라로 QR을 찍으면 앱 설치 없이 바로 입장</div>
+            <div class="scan">📷 카메라로 QR을 찍으면 앱 설치 없이 바로 입장</div>
           </div>
 
-          <div class="card teams">
-            <div class="teams-head">
-              <h2>🤝 조 현황</h2><span class="n" id="teamCount">0명 · 2개 조</span>
-            </div>
+          <div class="panel tcard">
+            <div class="th"><h2>🤝 조 현황</h2><span id="teamCount">0명 · 2개 조</span></div>
             <div class="seg" id="teamSeg"></div>
             <div class="tgrid" id="teamGrid"></div>
-            <div class="legend"><span><i class="lg-on"></i>입장 완료</span><span><i class="lg-off"></i>자리 남음</span><span><i class="lg-me"></i>진행 중 표시</span></div>
+            <div class="legend2"><span><i class="lg-on"></i>입장 완료</span><span><i class="lg-off"></i>자리 남음</span><span><i class="lg-me"></i>내 화면</span></div>
             <div class="bots">
-              <button class="bot" id="bot1">+ 봇 1명</button>
-              <button class="bot" id="bot5">+ 5명</button>
-              <button class="bot" id="botN">수량 입력</button>
-              <button class="bot" id="botClear">봇 정리</button>
+              <button id="bot1">+ 봇 1명</button>
+              <button id="bot5">+ 5명</button>
+              <button id="botN">수량 입력</button>
+              <button id="botClear">봇 정리</button>
             </div>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- play -->
+    <!-- 진행 -->
     <section class="view" data-view="play" hidden>
       <div class="stage-head">
         <div class="sh-left">
@@ -113,7 +114,7 @@
       </div>
     </section>
 
-    <!-- result -->
+    <!-- 결과 -->
     <section class="view" data-view="result" hidden>
       <div class="result-top">
         <div>
@@ -126,12 +127,17 @@
         </div>
       </div>
       <div class="result-grid">
-        <div class="card podium-card">
+        <div class="panel podium-card">
           <div class="podium" id="podium"></div>
           <div class="podium-note" id="podiumNote"></div>
         </div>
-        <div class="card rank-card">
-          <div class="rank-head"><h2 id="rankMode">조 순위</h2><div class="tabs" id="rankTabs"><button class="on" data-mode="team">조 순위</button><button data-mode="solo">개인 순위</button></div></div>
+        <div class="panel rank-card">
+          <div class="rank-head"><h2 id="rankMode">조 순위</h2>
+            <div class="tabs" id="rankTabs">
+              <button class="on" data-mode="team">조 순위</button>
+              <button data-mode="solo">개인 순위</button>
+            </div>
+          </div>
           <div class="rank-list" id="rankList"></div>
         </div>
       </div>
@@ -141,7 +147,6 @@
 
 <!-- ============ PLAYER ============ -->
 <div id="playerApp" class="player" hidden>
-  <!-- join -->
   <section class="pview" data-pview="join">
     <div class="p-join">
       <img class="p-logo" src="logo-full.png" alt="한국심리연구원">
@@ -158,7 +163,6 @@
     </div>
   </section>
 
-  <!-- lobby -->
   <section class="pview" data-pview="lobby" hidden>
     <div class="p-shell">
       <div class="p-topbar">
@@ -177,9 +181,8 @@
     </div>
   </section>
 
-  <!-- play -->
   <section class="pview" data-pview="play" hidden>
-    <div class="p-shell" id="pGameShell">
+    <div class="p-shell">
       <div class="p-topbar">
         <img class="p-mini" src="logo-mark.png" alt="">
         <span id="pConn2" class="p-conn">연결됨</span>
@@ -193,7 +196,6 @@
     </div>
   </section>
 
-  <!-- result -->
   <section class="pview" data-pview="result" hidden>
     <div class="p-shell">
       <div class="p-topbar">
